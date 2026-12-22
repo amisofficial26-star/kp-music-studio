@@ -1,0 +1,2627 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KP MUSIC STUDIO — Music • Audio • Production • Recording</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0B0F',
+            charcoal: '#12131A',
+            slatepanel: '#191B24',
+            champagne: '#D4AF37',
+            'champagne-light': '#E9CD6D',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0B0B0F;
+      color: #F3F4F6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .glass-panel {
+      background: rgba(18, 19, 26, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #F5E096 0%, #D4AF37 55%, #A8831E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .page-section {
+      display: none;
+      animation: fadeIn 0.28s ease-out;
+    }
+    .page-section.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0B0B0F; }
+    ::-webkit-scrollbar-thumb { background: #272936; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-obsidian text-gray-100 antialiased selection:bg-champagne selection:text-obsidian">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <button type="button" onclick="navigateTo('home')" class="flex items-center gap-3 text-left group cursor-pointer">
+        <div id="headerLogoBox" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-champagne to-amber-700 flex items-center justify-center text-obsidian font-display font-extrabold text-base sm:text-lg shadow-lg shadow-amber-500/20 overflow-hidden shrink-0">
+          KP
+        </div>
+        <div>
+          <span id="headerBrandName" class="block font-display font-extrabold tracking-tight text-sm sm:text-base text-white group-hover:text-champagne transition">KP MUSIC STUDIO</span>
+          <span id="headerTagline" class="block text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-champagne/90 font-medium">MUSIC • AUDIO • PRODUCTION • RECORDING</span>
+        </div>
+      </button>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden xl:flex items-center gap-1 bg-white/5 p-1 rounded-2xl border border-white/10">
+        <button type="button" onclick="navigateTo('home')" data-nav="home" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">Home</button>
+        <button type="button" onclick="navigateTo('about')" data-nav="about" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">About Us</button>
+        <button type="button" onclick="navigateTo('services')" data-nav="services" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">Our Services</button>
+        <button type="button" onclick="navigateTo('portfolio')" data-nav="portfolio" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">Portfolio</button>
+        <button type="button" onclick="navigateTo('store')" data-nav="store" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">Digital Store</button>
+        <button type="button" onclick="navigateTo('booking')" data-nav="booking" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">Booking Studio</button>
+        <button type="button" onclick="navigateTo('portal')" data-nav="portal" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">Client Portal</button>
+        <button type="button" onclick="navigateTo('faq')" data-nav="faq" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer">Support &amp; FAQ</button>
+      </nav>
+
+      <!-- Right Controls: ASEAN Currency Switcher + Cart + Mobile Menu -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <select id="currencySelector" onchange="changeCurrency(this.value)" aria-label="Pilih Mata Uang ASEAN" class="bg-slatepanel border border-white/15 text-xs font-semibold text-white rounded-xl px-2.5 py-2 focus:outline-none focus:border-champagne cursor-pointer">
+          <option value="IDR">🇮🇩 IDR (Rp)</option>
+          <option value="SGD">🇸🇬 SGD (S$)</option>
+          <option value="MYR">🇲🇾 MYR (RM)</option>
+          <option value="BND">🇧🇳 BND (B$)</option>
+          <option value="THB">🇹🇭 THB (฿)</option>
+          <option value="PHP">🇵🇭 PHP (₱)</option>
+          <option value="VND">🇻🇳 VND (₫)</option>
+          <option value="KHR">🇰🇭 KHR (៛)</option>
+          <option value="LAK">🇱🇦 LAK (₭)</option>
+          <option value="MMK">🇲🇲 MMK (K)</option>
+          <option value="USD">🇹🇱 USD ($)</option>
+          <option value="EUR">🇪🇺 EUR (€)</option>
+        </select>
+
+        <button type="button" onclick="openCartModal()" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-semibold text-white transition cursor-pointer">
+          <svg class="w-4 h-4 text-champagne" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <span class="hidden sm:inline">Keranjang</span>
+          <span id="cartCountBadge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-champagne text-obsidian text-[10px] font-extrabold">0</span>
+        </button>
+
+        <button type="button" onclick="toggleMobileMenu()" class="xl:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-gray-200 hover:text-white cursor-pointer" aria-label="Menu">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenuDrawer" class="hidden xl:hidden border-t border-white/10 bg-charcoal px-4 py-3 space-y-1">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button type="button" onclick="navigateTo('home'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-white/10">Home</button>
+        <button type="button" onclick="navigateTo('about'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-white/10">About Us</button>
+        <button type="button" onclick="navigateTo('services'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-white/10">Our Services</button>
+        <button type="button" onclick="navigateTo('portfolio'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-white/10">Portfolio</button>
+        <button type="button" onclick="navigateTo('store'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-white/10">Digital Store</button>
+        <button type="button" onclick="navigateTo('booking'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-white/10">Booking Studio</button>
+        <button type="button" onclick="navigateTo('portal'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-white/10">Client Portal</button>
+        <button type="button" onclick="navigateTo('faq'); toggleMobileMenu();" class="text-left px-3 py-2 rounded-xl text-xs font-semibold hover:bg-white/10">Support &amp; FAQ</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- 1. HOME PAGE (HERO + 3 MAIN SERVICE CARDS + SHOWCASE)                 -->
+    <!-- ===================================================================== -->
+    <section id="page-home" class="page-section active">
+      <div class="relative overflow-hidden border-b border-white/10">
+        <!-- Clear Studio Background Image -->
+        <div id="heroBgImage" class="absolute inset-0 bg-cover bg-center opacity-55 transition-all duration-500" style="background-image: url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1800&q=85');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/65 to-obsidian"></div>
+
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/55 border border-white/20 backdrop-blur-md text-[11px] sm:text-xs font-bold tracking-widest uppercase text-champagne-light mb-6 shadow-lg">
+            <span id="heroBadgeBrandText">KP MUSIC STUDIO • STUDIO &amp; DIGITAL AUDIO</span>
+          </div>
+
+          <h1 id="heroTitleText" class="font-display font-extrabold text-3xl sm:text-5xl lg:text-6xl text-white tracking-tight leading-tight max-w-4xl mx-auto drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]">
+            Solusi Musik &amp; Produksi Audio dalam Satu Studio.
+          </h1>
+
+          <p id="heroSubtitleText" class="mt-4 sm:mt-5 text-sm sm:text-lg text-gray-100 max-w-2xl mx-auto leading-relaxed drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+            Pilih layanan di bawah untuk langsung masuk ke halaman katalog sequencer, audio plugins, dan jadwal rekaman studio.
+          </p>
+
+          <!-- 3 MAIN PILLAR CARDS WITH CLEAR STUDIO IMAGES -->
+          <div class="mt-9 sm:mt-11 grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl mx-auto">
+            <!-- Card 1: Sequencer -->
+            <button type="button" onclick="navigateTo('store', 'sequencer')" class="group relative overflow-hidden rounded-3xl border border-white/20 hover:border-champagne/80 p-6 sm:p-7 text-center transition-all duration-300 shadow-2xl hover:-translate-y-1 cursor-pointer">
+              <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:scale-105 transition-transform duration-500" style="background-image: url('https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=900&q=80');"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian/95 via-obsidian/70 to-obsidian/55"></div>
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white group-hover:bg-champagne group-hover:text-obsidian transition mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                </div>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white group-hover:text-champagne-light transition">Sequencer</h2>
+                <p class="mt-1.5 text-xs sm:text-sm font-medium text-gray-200">Stereo &amp; Multitrack WAV</p>
+              </div>
+            </button>
+
+            <!-- Card 2: Plugin & Software -->
+            <button type="button" onclick="navigateTo('store', 'plugin')" class="group relative overflow-hidden rounded-3xl border border-white/20 hover:border-champagne/80 p-6 sm:p-7 text-center transition-all duration-300 shadow-2xl hover:-translate-y-1 cursor-pointer">
+              <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:scale-105 transition-transform duration-500" style="background-image: url('https://images.unsplash.com/photo-1598653222000-6b7b7a552625?auto=format&fit=crop&w=900&q=80');"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian/95 via-obsidian/70 to-obsidian/55"></div>
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white group-hover:bg-champagne group-hover:text-obsidian transition mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 18v-6a9 9 0 0118 0v6"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 19a2 2 0 01-2 2h-1a2 2 0 01-2-2v-3a2 2 0 012-2h3zM3 19a2 2 0 002 2h1a2 2 0 002-2v-3a2 2 0 00-2-2H3z"/></svg>
+                </div>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white group-hover:text-champagne-light transition">Plugin &amp; Software</h2>
+                <p class="mt-1.5 text-xs sm:text-sm font-medium text-gray-200">Preset, Mixing &amp; DAW Tools</p>
+              </div>
+            </button>
+
+            <!-- Card 3: Booking Rekaman -->
+            <button type="button" onclick="navigateTo('booking')" class="group relative overflow-hidden rounded-3xl border border-white/20 hover:border-champagne/80 p-6 sm:p-7 text-center transition-all duration-300 shadow-2xl hover:-translate-y-1 cursor-pointer">
+              <div class="absolute inset-0 bg-cover bg-center opacity-60 group-hover:scale-105 transition-transform duration-500" style="background-image: url('https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=80');"></div>
+              <div class="absolute inset-0 bg-gradient-to-t from-obsidian/95 via-obsidian/70 to-obsidian/55"></div>
+              <div class="relative z-10 flex flex-col items-center">
+                <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md border border-white/25 flex items-center justify-center text-white group-hover:bg-champagne group-hover:text-obsidian transition mb-4">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/></svg>
+                </div>
+                <h2 class="font-display font-extrabold text-xl sm:text-2xl text-white group-hover:text-champagne-light transition">Booking Rekaman</h2>
+                <p class="mt-1.5 text-xs sm:text-sm font-medium text-gray-200">Sesi Studio All-Genre</p>
+              </div>
+            </button>
+          </div>
+
+          <!-- Primary CTA Button -->
+          <div class="mt-8 sm:mt-10">
+            <button type="button" onclick="navigateTo('portal')" class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-champagne-light text-obsidian font-display font-extrabold text-xs sm:text-sm tracking-wider uppercase shadow-2xl transition cursor-pointer">
+              <span>▶ CEK JADWAL &amp; HASIL RAW</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Studio Showcase Section -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-14">
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold tracking-widest uppercase text-champagne">PORTOFOLIO &amp; SHOWCASE STUDIO</span>
+              <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Preview Lagu Hasil Rekaman &amp; Produksi</h2>
+            </div>
+            <button type="button" onclick="navigateTo('booking')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-champagne/15 hover:bg-champagne/25 border border-champagne/40 text-champagne text-xs font-bold transition cursor-pointer">
+              Booking Sesi Rekaman →
+            </button>
+          </div>
+          <div id="homeVideoGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+            <div>
+              <span class="text-xs font-bold tracking-widest uppercase text-champagne">KATALOG TERBARU</span>
+              <h2 class="font-display font-bold text-2xl sm:text-3xl text-white mt-1">Sequencer &amp; Audio Tools Pilihan</h2>
+            </div>
+            <button type="button" onclick="navigateTo('store')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-bold transition cursor-pointer">
+              Lihat Semua Katalog →
+            </button>
+          </div>
+          <div id="homeFeaturedStoreGrid" class="flex flex-col gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. ABOUT US PAGE                                                      -->
+    <!-- ===================================================================== -->
+    <section id="page-about" class="page-section relative">
+      <div class="relative py-16 border-b border-white/10 overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center opacity-50" style="background-image: url('https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/75 to-obsidian"></div>
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs font-bold tracking-widest uppercase text-champagne">TENTANG STUDIO</span>
+          <h1 id="aboutBrandHeading" class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">KP MUSIC STUDIO</h1>
+          <p class="mt-4 text-sm sm:text-base text-gray-200 max-w-2xl leading-relaxed">
+            Rumah produksi musik, rekaman studio all-genre, penyedia sequencer WAV 48kHz/24-bit siap panggung, serta perangkat lunak audio modern untuk musisi, band, dan content creator.
+          </p>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-panel rounded-3xl p-6">
+          <span class="text-xs font-bold text-champagne">01 • SEQUENCER LIVE &amp; LATIHAN</span>
+          <h3 class="font-display font-bold text-xl text-white mt-2">Stereo &amp; Multitrack WAV</h3>
+          <p class="mt-2 text-sm text-gray-300 leading-relaxed">Menyediakan backing track WAV 48kHz/24-bit dengan pemisahan jalur Click &amp; Cue untuk kebutuhan panggung live band maupun latihan rutin.</p>
+        </div>
+        <div class="glass-panel rounded-3xl p-6">
+          <span class="text-xs font-bold text-champagne">02 • AUDIO TOOLS &amp; PRESET</span>
+          <h3 class="font-display font-bold text-xl text-white mt-2">Plugin &amp; Software</h3>
+          <p class="mt-2 text-sm text-gray-300 leading-relaxed">Koleksi perangkat lunak produksi audio, preset mixing &amp; mastering yang dirancang untuk mempercepat alur kerja musisi dan engineer.</p>
+        </div>
+        <div class="glass-panel rounded-3xl p-6">
+          <span class="text-xs font-bold text-champagne">03 • ALL-GENRE RECORDING</span>
+          <h3 class="font-display font-bold text-xl text-white mt-2">Sesi Rekaman Studio</h3>
+          <p class="mt-2 text-sm text-gray-300 leading-relaxed">Layanan perekaman per lagu untuk semua genre musik, mulai dari raw tracking, mixing &amp; mastering, hingga pengiriman hasil raw via Google Drive.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. OUR SERVICES PAGE                                                  -->
+    <!-- ===================================================================== -->
+    <section id="page-services" class="page-section relative">
+      <div class="relative py-16 border-b border-white/10 overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center opacity-50" style="background-image: url('https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/75 to-obsidian"></div>
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs font-bold tracking-widest uppercase text-champagne">LAYANAN PROFESIONAL</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">Our Services</h1>
+          <p class="mt-3 text-sm sm:text-base text-gray-200 max-w-2xl">Standar produksi audio berkualitas tinggi dari tahap aransemen hingga siap rilis digital.</p>
+        </div>
+      </div>
+
+      <div id="servicesListGrid" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. PORTFOLIO PAGE                                                     -->
+    <!-- ===================================================================== -->
+    <section id="page-portfolio" class="page-section relative">
+      <div class="relative py-16 border-b border-white/10 overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center opacity-50" style="background-image: url('https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/75 to-obsidian"></div>
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs font-bold tracking-widest uppercase text-champagne">KARYA &amp; REKAMAN</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">Studio Portfolio</h1>
+          <p class="mt-3 text-sm sm:text-base text-gray-200 max-w-2xl">Cuplikan sesi live recording, produksi aransemen, dan hasil mixing &amp; mastering KP MUSIC STUDIO.</p>
+        </div>
+      </div>
+
+      <div id="portfolioVideoGrid" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. DIGITAL STORE PAGE (SEQUENCER & PLUGIN)                            -->
+    <!-- ===================================================================== -->
+    <section id="page-store" class="page-section relative">
+      <div class="relative py-16 border-b border-white/10 overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center opacity-50" style="background-image: url('https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/75 to-obsidian"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs font-bold tracking-widest uppercase text-champagne">DIGITAL AUDIO STORE</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">Katalog Sequencer &amp; Plugin</h1>
+          <p class="mt-3 text-sm sm:text-base text-gray-200 max-w-2xl">Pilih produk WAV Sequencer (Stereo &amp; Multitrack) atau Plugin &amp; Software, lalu akses file Google Drive setelah pembayaran dikonfirmasi.</p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <!-- Category Filter & Search -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="setStoreFilter('all')" id="filter-all" class="store-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-champagne text-obsidian cursor-pointer">Semua Katalog</button>
+            <button type="button" onclick="setStoreFilter('sequencer')" id="filter-sequencer" class="store-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 hover:bg-white/15 cursor-pointer">Sequencer WAV</button>
+            <button type="button" onclick="setStoreFilter('plugin')" id="filter-plugin" class="store-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 hover:bg-white/15 cursor-pointer">Plugin &amp; Software</button>
+          </div>
+          <input type="text" id="storeSearchInput" oninput="renderStoreCatalog()" placeholder="Cari judul lagu, artis, BPM, atau plugin..." class="w-full sm:w-80 bg-slatepanel border border-white/15 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-champagne" />
+        </div>
+
+        <!-- Column Header Strip (Desktop Studio List View) -->
+        <div class="hidden lg:grid lg:grid-cols-12 items-center gap-4 px-5 py-2.5 mb-3 rounded-2xl bg-white/[0.03] border border-white/10 text-[11px] font-bold uppercase tracking-wider text-gray-400">
+          <div class="col-span-6">Produk &amp; Spesifikasi Audio</div>
+          <div class="col-span-2 text-center">Varian Paket</div>
+          <div class="col-span-2 text-right">Harga Mulai</div>
+          <div class="col-span-2 text-right">Aksi</div>
+        </div>
+
+        <div id="storeCatalogGrid" class="flex flex-col gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. BOOKING STUDIO PAGE                                                -->
+    <!-- ===================================================================== -->
+    <section id="page-booking" class="page-section relative">
+      <div class="relative py-16 border-b border-white/10 overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center opacity-50" style="background-image: url('https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/75 to-obsidian"></div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span class="text-xs font-bold tracking-widest uppercase text-champagne">SESI REKAMAN ALL-GENRE</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">Paket &amp; Booking Rekaman Studio</h1>
+          <p class="mt-3 text-sm sm:text-base text-gray-200 max-w-2xl">Pilih paket rekaman per lagu (Full Band atau Vokal &amp; 1 Instrumen), lalu isi jadwal sesi studio Anda.</p>
+        </div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+        <!-- Recording Packages -->
+        <div>
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-white mb-5">Daftar Paket Rekaman Studio (Per Lagu)</h2>
+          <div id="bookingPackagesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+        </div>
+
+        <!-- Booking Form -->
+        <div class="glass-panel rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto">
+          <h2 class="font-display font-bold text-xl sm:text-2xl text-white">Formulir Jadwal Booking Rekaman</h2>
+          <p class="text-xs text-gray-400 mt-1">Kunci jadwal rekaman Anda dengan konfirmasi DP sesuai ketentuan studio.</p>
+
+          <form onsubmit="submitStudioBooking(event)" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Nama Klien / Band / Artis *</label>
+              <input type="text" id="bookClientName" required placeholder="Contoh: KP Band" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Nomor WhatsApp Aktif *</label>
+              <input type="tel" id="bookClientWa" required placeholder="0812xxxxxxxx" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Pilih Paket Rekaman *</label>
+              <select id="bookPackageSelect" onchange="recalculateBookingEstimate()" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Kategori Formasi *</label>
+              <select id="bookFormationSelect" onchange="recalculateBookingEstimate()" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none">
+                <option value="band">Full Band</option>
+                <option value="vocal1">Vokal &amp; 1 Instrumen</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Jumlah Lagu *</label>
+              <input type="number" id="bookSongCount" min="1" max="30" value="1" oninput="recalculateBookingEstimate()" required class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Genre Musik *</label>
+              <input type="text" id="bookGenre" required placeholder="Pop, Rock, Emo, Koplo, Akustik..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Tanggal Sesi *</label>
+              <input type="date" id="bookDate" required class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Jam Mulai *</label>
+              <input type="time" id="bookTime" value="13:00" required class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Catatan / Link Demo Referensi (Opsional)</label>
+              <textarea id="bookNotes" rows="2" placeholder="Tulis konsep lagu atau link demo Google Drive..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none"></textarea>
+            </div>
+
+            <!-- Live Price Estimate -->
+            <div class="sm:col-span-2 bg-obsidian/80 border border-champagne/30 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <p class="text-[11px] text-gray-400">Total Estimasi Biaya Sesi</p>
+                <p id="bookTotalEstimateDisplay" class="font-display font-extrabold text-xl text-white">Rp500.000</p>
+              </div>
+              <div class="sm:text-right">
+                <p class="text-[11px] text-champagne">Wajib DP (<span id="bookDpPercentLabel">50</span>%)</p>
+                <p id="bookDpEstimateDisplay" class="font-display font-extrabold text-lg text-champagne-light">Rp250.000</p>
+              </div>
+            </div>
+
+            <div class="sm:col-span-2">
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-champagne hover:bg-champagne-light text-obsidian font-display font-extrabold text-xs uppercase tracking-wider transition cursor-pointer">
+                Kirim Booking &amp; Dapatkan Kode Sesi
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. CLIENT PORTAL PAGE                                                 -->
+    <!-- ===================================================================== -->
+    <section id="page-portal" class="page-section relative">
+      <div class="relative py-16 border-b border-white/10 overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center opacity-50" style="background-image: url('https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/75 to-obsidian"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <span class="text-xs font-bold tracking-widest uppercase text-champagne">PENGAMBILAN FILE &amp; STATUS SESI</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">Client Portal &amp; Hasil Raw</h1>
+          <p class="mt-3 text-sm sm:text-base text-gray-200">Masukkan Kode Pesanan (<code>ORD-...</code>) atau Kode Booking (<code>KPM-...</code>) untuk mengecek status pembayaran dan membuka link Google Drive Anda.</p>
+        </div>
+      </div>
+
+      <div class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="glass-panel rounded-3xl p-6 sm:p-8">
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="portalCodeInput" placeholder="Masukkan Kode (contoh: ORD-101 atau KPM-101)" class="flex-1 bg-charcoal border border-white/15 rounded-xl px-4 py-3 text-sm text-white uppercase focus:border-champagne focus:outline-none" />
+            <button type="button" onclick="lookupClientCode()" class="px-6 py-3 rounded-xl bg-champagne hover:bg-champagne-light text-obsidian font-display font-extrabold text-xs uppercase tracking-wider transition cursor-pointer">
+              Cek Status &amp; File
+            </button>
+          </div>
+          <div id="portalLookupResult" class="mt-6"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 8. SUPPORT & FAQ PAGE                                                 -->
+    <!-- ===================================================================== -->
+    <section id="page-faq" class="page-section relative">
+      <div class="relative py-16 border-b border-white/10 overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center opacity-50" style="background-image: url('https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=1600&q=80');"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-obsidian/70 via-obsidian/75 to-obsidian"></div>
+        <div class="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <span class="text-xs font-bold tracking-widest uppercase text-champagne">BANTUAN &amp; PERTANYAAN UMUM</span>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl text-white mt-2">Support &amp; FAQ</h1>
+        </div>
+      </div>
+
+      <div id="faqListContainer" class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-4"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 9. ADMIN DASHBOARD (HIDDEN UNTIL EMAIL & PASSWORD UNLOCKED)           -->
+    <!-- ===================================================================== -->
+    <section id="page-admin" class="page-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        <!-- Admin Header -->
+        <div class="glass-panel rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border border-champagne/30">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-champagne/20 text-champagne text-[11px] font-bold">MODE ADMIN AKTIF</span>
+              <span id="cloudSyncBadge" class="px-2.5 py-1 rounded-full bg-white/10 text-gray-200 text-[11px] font-semibold">☁️ Cloud Sync: Siap</span>
+            </div>
+            <h1 id="adminHeaderBrandTitle" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-2">Admin Dashboard — KP MUSIC STUDIO</h1>
+            <p class="text-xs text-gray-400 mt-0.5">Kelola katalog Sequencer &amp; Plugin, gambar produk, logo studio, paket rekaman, verifikasi pesanan, QRIS/DANA, dan sinkronisasi antar-perangkat.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="forcePushCloudSync()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">
+              ☁️ Sinkronkan ke Semua Device
+            </button>
+            <button type="button" onclick="exportStudioBackup()" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold cursor-pointer">
+              ⬇ Export JSON Backup
+            </button>
+            <button type="button" onclick="lockAdminAndExit()" class="px-3.5 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-200 text-xs font-bold cursor-pointer">
+              🔒 Kunci &amp; Tutup Admin
+            </button>
+          </div>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="switchAdminTab('products')" id="adminTabBtn-products" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-champagne text-obsidian cursor-pointer">1. Produk Sequencer &amp; Plugin</button>
+          <button type="button" onclick="switchAdminTab('orders')" id="adminTabBtn-orders" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 cursor-pointer">2. Pesanan &amp; Booking</button>
+          <button type="button" onclick="switchAdminTab('packages')" id="adminTabBtn-packages" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 cursor-pointer">3. Paket Rekaman</button>
+          <button type="button" onclick="switchAdminTab('videos')" id="adminTabBtn-videos" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 cursor-pointer">4. Video YouTube</button>
+          <button type="button" onclick="switchAdminTab('settings')" id="adminTabBtn-settings" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 cursor-pointer">5. Settings, Logo, QRIS &amp; Cloud Sync</button>
+        </div>
+
+        <!-- TAB 1: PRODUCTS (SEQUENCER & PLUGIN WITH IMAGE EDITOR) -->
+        <div id="adminPanel-products" class="admin-tab-panel space-y-6">
+          <div class="glass-panel rounded-3xl p-6">
+            <h2 class="font-display font-bold text-lg text-white mb-4">Tambah / Edit Produk (Sequencer atau Plugin &amp; Software)</h2>
+            <form onsubmit="saveAdminProduct(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input type="hidden" id="prodEditId" />
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Judul Produk / Lagu *</label>
+                <input type="text" id="prodTitle" required placeholder="Contoh: Dewa 19 — Arjuna" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Kategori *</label>
+                <select id="prodCategory" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white">
+                  <option value="sequencer">Sequencer WAV</option>
+                  <option value="plugin">Plugin &amp; Software</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Sub-Info (Format / BPM / Key) *</label>
+                <input type="text" id="prodMeta" required placeholder="WAV 48kHz / 24-bit • 128 BPM • Key: Em" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Diskon (%)</label>
+                <input type="number" id="prodDiscount" min="0" max="90" value="0" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+
+              <!-- Product Image URL & Local Upload -->
+              <div class="sm:col-span-2 bg-slatepanel/60 border border-white/10 rounded-2xl p-4">
+                <label class="block text-xs font-bold text-champagne mb-2">Gambar Produk (Sequencer / Plugin &amp; Software)</label>
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                  <div id="adminProdImagePreviewBox" class="w-28 h-20 rounded-xl bg-charcoal border border-white/15 flex items-center justify-center text-[11px] text-gray-400 overflow-hidden shrink-0">
+                    Belum ada gambar
+                  </div>
+                  <div class="flex-1 w-full space-y-2">
+                    <input type="text" id="prodImageUrl" oninput="updateAdminProductImagePreview(this.value)" placeholder="Tempel URL Gambar Produk (https://...) atau upload file di bawah" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+                    <div class="flex flex-wrap items-center gap-2">
+                      <input type="file" id="prodImageFileInput" accept="image/*" onchange="handleProductImageUpload(event)" class="text-xs text-gray-300" />
+                      <button type="button" onclick="clearAdminProductImage()" class="px-3 py-1 rounded-lg bg-red-500/20 text-red-200 text-xs font-semibold cursor-pointer">Hapus Gambar</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- YouTube Review Video URL -->
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Link YouTube Review / Preview Produk (Sequencer &amp; Plugin / Software)</label>
+                <input type="url" id="prodYoutubeUrl" placeholder="https://www.youtube.com/watch?v=... atau https://youtu.be/..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white focus:border-champagne focus:outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Harga Varian 1 / Stereo WAV (Rp) *</label>
+                <input type="number" id="prodPrice1" required value="75000" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Link Google Drive Varian 1 *</label>
+                <input type="url" id="prodDrive1" required placeholder="https://drive.google.com/..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Harga Varian 2 / Multitrack WAV (Rp - Opsional)</label>
+                <input type="number" id="prodPrice2" placeholder="125000" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Link Google Drive Varian 2 (Opsional)</label>
+                <input type="url" id="prodDrive2" placeholder="https://drive.google.com/..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Deskripsi Produk</label>
+                <textarea id="prodDesc" rows="2" placeholder="Keterangan produk..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white"></textarea>
+              </div>
+              <div class="sm:col-span-2 flex gap-2 justify-end">
+                <button type="button" onclick="resetProductForm()" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold cursor-pointer">Reset</button>
+                <button type="submit" class="px-5 py-2 rounded-xl bg-champagne text-obsidian text-xs font-extrabold cursor-pointer">Simpan Produk</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="glass-panel rounded-3xl p-6">
+            <h3 class="font-display font-bold text-base text-white mb-4">Daftar Produk Aktif</h3>
+            <div id="adminProductList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: ORDERS & BOOKINGS -->
+        <div id="adminPanel-orders" class="admin-tab-panel hidden space-y-6">
+          <div class="glass-panel rounded-3xl p-6">
+            <h2 class="font-display font-bold text-lg text-white mb-4">Pesanan Produk Digital (Konfirmasi Pembayaran untuk Buka Drive)</h2>
+            <div id="adminOrdersList" class="space-y-3"></div>
+          </div>
+          <div class="glass-panel rounded-3xl p-6">
+            <h2 class="font-display font-bold text-lg text-white mb-4">Daftar Booking Sesi Rekaman</h2>
+            <div id="adminBookingsList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: PACKAGES -->
+        <div id="adminPanel-packages" class="admin-tab-panel hidden">
+          <div class="glass-panel rounded-3xl p-6">
+            <h2 class="font-display font-bold text-lg text-white mb-4">Daftar Paket Rekaman Studio</h2>
+            <div id="adminPackagesList" class="space-y-4"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: VIDEOS -->
+        <div id="adminPanel-videos" class="admin-tab-panel hidden space-y-6">
+          <div class="glass-panel rounded-3xl p-6">
+            <h2 class="font-display font-bold text-lg text-white mb-4">Tambah Video YouTube Showcase</h2>
+            <form onsubmit="addAdminVideo(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <input type="text" id="vidTitle" required placeholder="Judul Lagu / Video" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              <input type="text" id="vidGenre" required placeholder="Genre • Studio Session" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              <input type="text" id="vidYoutubeId" required placeholder="Link YouTube atau ID Video (contoh: dQw4w9WgXcQ)" class="bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              <div class="sm:col-span-3 flex justify-end">
+                <button type="submit" class="px-5 py-2 rounded-xl bg-champagne text-obsidian text-xs font-extrabold cursor-pointer">+ Tambah Video</button>
+              </div>
+            </form>
+          </div>
+          <div class="glass-panel rounded-3xl p-6">
+            <div id="adminVideosList" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: SETTINGS, LOGO, QRIS & CLOUD SYNC -->
+        <div id="adminPanel-settings" class="admin-tab-panel hidden">
+          <div class="glass-panel rounded-3xl p-6">
+            <h2 class="font-display font-bold text-lg text-white mb-4">Pengaturan Studio, Logo, QRIS Pembayaran &amp; Cloud Sync</h2>
+            <form onsubmit="saveStudioSettings(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Nama Brand Studio</label>
+                <input type="text" id="setBrandName" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Tagline Studio</label>
+                <input type="text" id="setTagline" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+
+              <!-- LOGO STUDIO UPLOAD & URL -->
+              <div class="sm:col-span-2 bg-slatepanel/60 border border-white/10 rounded-2xl p-4">
+                <label class="block text-xs font-bold text-champagne mb-1">Logo Studio (Upload File Gambar atau Tempel URL Logo)</label>
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 mt-2">
+                  <div id="adminLogoPreviewBox" class="w-20 h-20 rounded-2xl bg-charcoal border border-white/15 flex items-center justify-center text-sm font-extrabold text-champagne overflow-hidden shrink-0">
+                    KP
+                  </div>
+                  <div class="space-y-2 flex-1 w-full">
+                    <input type="text" id="setLogoUrl" oninput="renderAdminLogoPreview(this.value)" placeholder="URL Logo Studio (https://...) atau upload file di bawah" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+                    <div class="flex flex-wrap items-center gap-2">
+                      <input type="file" id="logoFileInput" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs text-gray-300" />
+                      <button type="button" onclick="removeStudioLogo()" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-200 text-xs font-semibold cursor-pointer">Hapus Logo</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Judul Utama Hero</label>
+                <input type="text" id="setHeroTitle" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Subjudul Hero</label>
+                <input type="text" id="setHeroSubtitle" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-semibold text-gray-300 mb-1">URL Background Hero Utama</label>
+                <input type="text" id="setHeroBgUrl" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Nomor WhatsApp Admin (628...)</label>
+                <input type="text" id="setWaNumber" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Nomor DANA Studio</label>
+                <input type="text" id="setDanaNumber" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Info SeaBank / Transfer Bank</label>
+                <input type="text" id="setBankInfo" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Wajib DP Booking (%)</label>
+                <input type="number" id="setDpPercent" min="10" max="100" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+
+              <!-- QRIS UPLOAD & PREVIEW -->
+              <div class="sm:col-span-2 bg-slatepanel/60 border border-white/10 rounded-2xl p-4">
+                <label class="block text-xs font-bold text-champagne mb-1">Gambar Barcode QRIS Studio (Tampil di Checkout DANA / QRIS)</label>
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 mt-2">
+                  <div id="adminQrisPreviewBox" class="w-32 h-32 rounded-2xl bg-charcoal border border-white/15 flex items-center justify-center text-[11px] text-gray-400 overflow-hidden shrink-0">
+                    Belum ada QRIS
+                  </div>
+                  <div class="space-y-2 flex-1">
+                    <input type="file" accept="image/*" onchange="handleQrisUpload(event)" class="text-xs text-gray-300" />
+                    <div class="flex gap-2">
+                      <button type="button" onclick="removeStudioQris()" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-200 text-xs font-semibold cursor-pointer">Hapus QRIS</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Admin Credentials -->
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Email Login Admin</label>
+                <input type="email" id="setAdminEmail" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-300 mb-1">Password Login Admin</label>
+                <input type="text" id="setAdminPasscode" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs text-white" />
+              </div>
+
+              <!-- JSONBin.io Cloud Sync Config -->
+              <div class="sm:col-span-2 bg-slatepanel/60 border border-champagne/30 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <label class="text-xs font-bold text-champagne block">☁️ Konfigurasi Cloud Sync (JSONBin.io)</label>
+                    <p class="text-[11px] text-gray-300 mt-0.5">Masukkan <strong>Bin ID</strong> dan <strong>Master Key / X-Access-Key</strong> dari dashboard JSONBin.io kamu agar semua device &amp; pengunjung otomatis tersinkron.</p>
+                  </div>
+                  <button type="button" onclick="clearCustomCloudConfig()" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-red-500/15 border border-red-500/30 text-red-200 hover:bg-red-500/25 cursor-pointer">Hapus Config</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-gray-300 mb-1">JSONBin Bin ID (dari menu BINS)</label>
+                    <input type="text" id="setJsonBinId" placeholder="Contoh: 675f8a2be41b4d34e4651234" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs font-mono text-white" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-gray-300 mb-1">Master Key / X-Access-Key (dari menu API KEYS)</label>
+                    <input type="text" id="setJsonBinKey" placeholder="Contoh: $2a$10$..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2 text-xs font-mono text-white" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2 flex justify-end">
+                <button type="submit" class="px-6 py-2.5 rounded-xl text-xs font-display font-extrabold bg-champagne hover:bg-champagne-light text-obsidian cursor-pointer">
+                  Simpan Pengaturan Studio
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER (WITH PORTAL ADMIN BUTTON AT THE VERY BOTTOM)                  -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-white/10 bg-charcoal/90 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <p id="footerBrandName" class="font-display font-extrabold text-base text-white">KP MUSIC STUDIO</p>
+          <p class="text-xs text-gray-400 mt-1">Music • Audio • Production • Recording — Solusi Produksi Audio &amp; Digital Store.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openStudioWhatsApp('Halo KP MUSIC STUDIO, saya ingin konsultasi layanan studio.')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition cursor-pointer">
+            Chat WhatsApp Studio
+          </button>
+          <button type="button" onclick="navigateTo('portal')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold transition cursor-pointer">
+            Cek Status &amp; Hasil Raw
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-8 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-400">
+        <p id="footerCopyrightText">© 2026 KP MUSIC STUDIO. All rights reserved.</p>
+        <!-- Portal Admin Button placed at the very bottom -->
+        <button type="button" onclick="openAdminGate()" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-champagne/20 border border-white/10 hover:border-champagne/40 text-gray-300 hover:text-champagne text-xs font-semibold transition cursor-pointer">
+          <span>🔒 Portal Admin</span>
+          <span id="adminOrderAlertBadge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-500 text-obsidian text-[10px] font-extrabold">0</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS (PRODUCT DETAIL, CART & CHECKOUT, ADMIN LOGIN, TOAST)          -->
+  <!-- ===================================================================== -->
+
+  <!-- Product Variant & Purchase Modal (Media Carousel + Autoplay Video + Studio Theme) -->
+  <div id="productModal" onclick="if(event.target === this) closeProductModal();" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-charcoal rounded-3xl max-w-xl w-full overflow-hidden border border-white/15 shadow-2xl my-auto">
+      
+      <!-- Top Media Carousel Stage (Video Autoplay + Product Image Slide) -->
+      <div class="relative bg-black aspect-video w-full overflow-hidden border-b border-white/10">
+        <!-- Close Button (Top Right Circular) -->
+        <button type="button" onclick="closeProductModal()" aria-label="Tutup" class="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-white/90 hover:bg-champagne text-obsidian flex items-center justify-center font-extrabold text-sm shadow-xl transition cursor-pointer">
+          ✕
+        </button>
+
+        <!-- Slide 1: Autoplay YouTube Review Video (if available) -->
+        <div id="modalMediaVideoSlide" class="w-full h-full relative">
+          <iframe id="modalProdYoutubeIframe" class="w-full h-full" src="" title="Review Video Produk" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          <button type="button" id="modalMuteToggleBtn" onclick="toggleModalVideoMute()" title="Aktifkan / Bisukan Suara Video" class="absolute bottom-3 right-3 z-20 w-8 h-8 rounded-full bg-black/75 hover:bg-champagne hover:text-obsidian border border-white/20 text-white flex items-center justify-center text-xs shadow-lg transition cursor-pointer">
+            🔊
+          </button>
+        </div>
+
+        <!-- Slide 2: Product Cover Image -->
+        <div id="modalMediaImageSlide" class="hidden w-full h-full relative">
+          <img id="modalProdImage" src="" alt="Preview Produk" class="w-full h-full object-cover" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
+        </div>
+
+        <!-- Carousel Left/Right Arrows -->
+        <button type="button" id="modalCarouselPrev" onclick="switchProductMediaSlide(-1)" aria-label="Slide Sebelumnya" class="hidden absolute left-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-champagne text-obsidian flex items-center justify-center font-extrabold text-sm shadow-lg transition cursor-pointer">
+          ‹
+        </button>
+        <button type="button" id="modalCarouselNext" onclick="switchProductMediaSlide(1)" aria-label="Slide Berikutnya" class="hidden absolute right-3 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-champagne text-obsidian flex items-center justify-center font-extrabold text-sm shadow-lg transition cursor-pointer">
+          ›
+        </button>
+
+        <!-- Carousel Dots Indicator -->
+        <div id="modalCarouselDots" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 bg-black/50 px-2.5 py-1 rounded-full backdrop-blur-sm">
+          <span id="modalDot0" class="w-2 h-2 rounded-full bg-white transition"></span>
+          <span id="modalDot1" class="w-2 h-2 rounded-full bg-white/40 transition"></span>
+        </div>
+      </div>
+
+      <!-- Studio Identity Bar (Matches Reference Layout with Dark/Gold Theme) -->
+      <div class="px-5 py-3 bg-slatepanel/90 border-b border-white/10 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="modalStudioLogoBox" class="w-9 h-9 rounded-xl bg-gradient-to-br from-champagne to-amber-700 flex items-center justify-center text-obsidian font-display font-extrabold text-xs overflow-hidden shrink-0">
+            KP
+          </div>
+          <div class="min-w-0">
+            <p id="modalStudioBrandName" class="font-display font-bold text-xs sm:text-sm text-white truncate">KP MUSIC STUDIO</p>
+            <p id="modalProdCategory" class="text-[11px] text-champagne font-medium truncate">Sequencer WAV • Digital Store</p>
+          </div>
+        </div>
+        <a id="modalProdYoutubeExternal" href="#" target="_blank" rel="noopener noreferrer" class="hidden shrink-0 text-xs font-semibold text-gray-300 hover:text-champagne transition">
+          YouTube →
+        </a>
+      </div>
+
+      <!-- Product Details Body -->
+      <div class="p-5 sm:p-6 space-y-4 max-h-[58vh] overflow-y-auto">
+        <div>
+          <h3 id="modalProdTitle" class="font-display font-extrabold text-lg sm:text-xl text-white uppercase leading-snug">Judul Produk</h3>
+          <p id="modalProdMeta" class="text-xs text-gray-400 mt-1"></p>
+          <div class="mt-2.5 flex items-baseline gap-2.5">
+            <span id="modalProdActivePrice" class="font-display font-extrabold text-2xl text-champagne-light">Rp75.000</span>
+            <span id="modalProdOriginalPrice" class="hidden text-xs text-gray-500 line-through"></span>
+          </div>
+        </div>
+
+        <!-- Action Bar: Share + Select/Buy CTA -->
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="shareCurrentModalProduct()" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-gray-200 transition cursor-pointer shrink-0">
+            <svg class="w-4 h-4 text-champagne" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+            <span>Share</span>
+          </button>
+          <button type="button" onclick="addSelectedProductToCart(false)" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-bold text-white transition cursor-pointer">
+            <span>+ Keranjang</span>
+          </button>
+          <button type="button" onclick="addSelectedProductToCart(true)" class="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-champagne hover:bg-champagne-light text-obsidian font-display font-extrabold text-xs transition shadow-lg shadow-amber-500/20 cursor-pointer">
+            <span>🛒 Beli Sekarang</span>
+          </button>
+        </div>
+
+        <!-- Variant List (Matches Reference Rows with Right-Aligned Badge) -->
+        <div class="pt-1">
+          <label class="block text-xs font-bold text-gray-300 mb-2">Select variant:</label>
+          <div id="modalVariantOptions" class="space-y-2"></div>
+        </div>
+
+        <!-- Description Section -->
+        <div class="pt-2 border-t border-white/10">
+          <p id="modalProdDesc" class="text-xs sm:text-sm text-gray-300 leading-relaxed whitespace-pre-line"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Modal -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-6 border border-white/15 space-y-5 my-8">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-xl text-white">Keranjang &amp; Pembayaran</h3>
+        <button type="button" onclick="closeCartModal()" class="p-1.5 rounded-lg bg-white/10 text-gray-300 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div id="cartItemsContainer" class="space-y-2.5 max-h-56 overflow-y-auto"></div>
+
+      <div class="flex items-center justify-between border-t border-white/10 pt-3">
+        <span class="text-xs text-gray-400">Total Pembayaran</span>
+        <span id="cartTotalDisplay" class="font-display font-extrabold text-xl text-champagne-light">Rp0</span>
+      </div>
+
+      <!-- Payment Method & QRIS Display -->
+      <div class="bg-charcoal/90 border border-white/10 rounded-2xl p-4 space-y-3">
+        <label class="block text-xs font-bold text-white">Metode Pembayaran Studio</label>
+        <select id="checkoutPaymentMethod" onchange="updateCheckoutPaymentBox()" class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="QRIS">QRIS Studio (Scan Barcode)</option>
+          <option value="DANA">DANA Studio</option>
+          <option value="Transfer Bank">SeaBank / Transfer Bank</option>
+        </select>
+        <div id="checkoutPaymentDetails" class="text-xs text-gray-300 space-y-2"></div>
+      </div>
+
+      <form onsubmit="submitDigitalOrder(event)" class="space-y-3">
+        <input type="text" id="checkoutBuyerName" required placeholder="Nama Lengkap Pembeli *" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white" />
+        <input type="tel" id="checkoutBuyerWa" required placeholder="Nomor WhatsApp (untuk pengiriman akses) *" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white" />
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-champagne hover:bg-champagne-light text-obsidian font-display font-extrabold text-xs uppercase tracking-wider cursor-pointer">
+          Konfirmasi Saya Sudah Bayar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal (Empty inputs by default for security) -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-champagne/30 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-champagne">AKSES TERBATAS</span>
+          <h3 class="font-display font-extrabold text-xl text-white">Masuk Portal Admin</h3>
+        </div>
+        <button type="button" onclick="closeAdminLoginModal()" class="p-1.5 rounded-lg bg-white/10 text-gray-300 hover:text-white cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-gray-400">Masukkan Email dan Password Admin studio untuk mengelola katalog dan pesanan.</p>
+      <form onsubmit="verifyAdminLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">Email Admin</label>
+          <input type="email" id="adminLoginEmailInput" required autocomplete="off" placeholder="Masukkan email admin..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">Password Admin</label>
+          <input type="password" id="adminLoginPassInput" required autocomplete="off" placeholder="Masukkan password..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeAdminLoginModal()" class="flex-1 py-2.5 rounded-xl bg-white/10 text-xs font-bold cursor-pointer">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-champagne text-obsidian text-xs font-extrabold cursor-pointer">Buka Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm bg-slatepanel border border-champagne/50 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold"></div>
+
+  <!-- ===================================================================== -->
+  <!-- CORE APPLICATION SCRIPT                                               -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'kp_music_studio_state_v1';
+
+    const CURRENCY_RATES = {
+      IDR: { symbol: 'Rp', rate: 1, decimals: 0 },
+      SGD: { symbol: 'S$', rate: 0.000085, decimals: 2 },
+      MYR: { symbol: 'RM', rate: 0.00028, decimals: 2 },
+      BND: { symbol: 'B$', rate: 0.000085, decimals: 2 },
+      THB: { symbol: '฿', rate: 0.0022, decimals: 2 },
+      PHP: { symbol: '₱', rate: 0.0036, decimals: 2 },
+      VND: { symbol: '₫', rate: 1.58, decimals: 0 },
+      KHR: { symbol: '៛', rate: 0.25, decimals: 0 },
+      LAK: { symbol: '₭', rate: 1.38, decimals: 0 },
+      MMK: { symbol: 'K', rate: 0.13, decimals: 0 },
+      USD: { symbol: '$', rate: 0.000063, decimals: 2 },
+      EUR: { symbol: '€', rate: 0.000058, decimals: 2 }
+    };
+
+    const defaultState = {
+      currency: 'IDR',
+      settings: {
+        brandName: 'KP MUSIC STUDIO',
+        tagline: 'MUSIC • AUDIO • PRODUCTION • RECORDING',
+        heroTitle: 'Solusi Musik & Produksi Audio dalam Satu Studio.',
+        heroSubtitle: 'Pilih layanan di bawah untuk langsung masuk ke halaman katalog sequencer, audio plugins, dan jadwal rekaman studio.',
+        heroBgUrl: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=1800&q=85',
+        logoUrl: '',
+        waNumber: '6281234567890',
+        danaNumber: '0812-3456-7890 (a.n. KP MUSIC STUDIO)',
+        bankInfo: 'SeaBank / Transfer Bank — 9012 3456 7890 (a.n. KP MUSIC STUDIO)',
+        qrisImageUrl: '',
+        dpPercent: 50,
+        adminEmail: 'amisofficial26@gmail.com',
+        adminPasscode: 'Kholis26lp',
+        jsonBinId: '6b1f2b0275de94618d5854b1',
+        jsonBinKey: '$2a$10$Wn7mrDy029EyZS9sbePAI.8Q8Bf65uaZYcJIPt40mUweKtTnHDQZO'
+      },
+      products: [
+        {
+          id: 'seq-1',
+          category: 'sequencer',
+          title: 'Dewa 19 — Arjuna',
+          meta: 'WAV 48kHz / 24-bit • 128 BPM • Key: Em • Click & Cue Left',
+          imageUrl: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80',
+          youtubeReviewUrl: '',
+          discount: 0,
+          description: 'Sequencer WAV 48kHz/24-bit lengkap dengan jalur Click & Cue terpisah untuk kebutuhan live band.',
+          variants: [
+            { name: 'Stereo WAV (Click Left / Track Right)', price: 75000, driveUrl: 'https://drive.google.com/' },
+            { name: 'Multitrack Stems WAV (Separated Tracks)', price: 135000, driveUrl: 'https://drive.google.com/' }
+          ]
+        },
+        {
+          id: 'seq-2',
+          category: 'sequencer',
+          title: 'For Revenge — Penyangkalan',
+          meta: 'WAV 48kHz / 24-bit • 144 BPM • Key: Bm • Live Ready',
+          imageUrl: 'https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?auto=format&fit=crop&w=800&q=80',
+          youtubeReviewUrl: '',
+          discount: 10,
+          description: 'Aransemen penuh synth, ambience, dan perkusi tambahan siap panggung dengan tempo presisi.',
+          variants: [
+            { name: 'Stereo WAV (Click Left / Track Right)', price: 75000, driveUrl: 'https://drive.google.com/' },
+            { name: 'Multitrack Stems WAV (Separated Tracks)', price: 135000, driveUrl: 'https://drive.google.com/' }
+          ]
+        },
+        {
+          id: 'seq-3',
+          category: 'sequencer',
+          title: 'Sheila On 7 — Seberapa Pantas',
+          meta: 'WAV 48kHz / 24-bit • 112 BPM • Key: G • Click & Cue Left',
+          imageUrl: 'https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?auto=format&fit=crop&w=800&q=80',
+          youtubeReviewUrl: '',
+          discount: 0,
+          description: 'Backing track WAV jernih dengan guide vokal dan metronome terpisah.',
+          variants: [
+            { name: 'Stereo WAV (Click Left / Track Right)', price: 75000, driveUrl: 'https://drive.google.com/' },
+            { name: 'Multitrack Stems WAV (Separated Tracks)', price: 130000, driveUrl: 'https://drive.google.com/' }
+          ]
+        },
+        {
+          id: 'seq-4',
+          category: 'sequencer',
+          title: 'Last Child — Duka',
+          meta: 'WAV 48kHz / 24-bit • 76 BPM • Key: C • Click & Cue Left',
+          imageUrl: 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=800&q=80',
+          youtubeReviewUrl: '',
+          discount: 0,
+          description: 'Piano, strings, dan atmosfer dinamis 48kHz/24-bit untuk penampilan live maupun akustik.',
+          variants: [
+            { name: 'Stereo WAV (Click Left / Track Right)', price: 75000, driveUrl: 'https://drive.google.com/' },
+            { name: 'Multitrack Stems WAV (Separated Tracks)', price: 130000, driveUrl: 'https://drive.google.com/' }
+          ]
+        },
+        {
+          id: 'seq-5',
+          category: 'sequencer',
+          title: 'NDX A.K.A — Nemen',
+          meta: 'WAV 48kHz / 24-bit • 132 BPM • Key: Am • Koplo / Live Ready',
+          imageUrl: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=800&q=80',
+          youtubeReviewUrl: '',
+          discount: 0,
+          description: 'Sequencer kendang, bassline, dan synth koplo bertenaga siap manggung.',
+          variants: [
+            { name: 'Stereo WAV (Click Left / Track Right)', price: 80000, driveUrl: 'https://drive.google.com/' },
+            { name: 'Multitrack Stems WAV (Separated Tracks)', price: 140000, driveUrl: 'https://drive.google.com/' }
+          ]
+        },
+        {
+          id: 'seq-6',
+          category: 'sequencer',
+          title: 'Hindia — Evaluasi',
+          meta: 'WAV 48kHz / 24-bit • 98 BPM • Key: F • Click & Cue Left',
+          imageUrl: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80',
+          youtubeReviewUrl: '',
+          discount: 0,
+          description: 'Layer synth modern dan ritmik presisi dengan jalur Click & Cue siap panggung.',
+          variants: [
+            { name: 'Stereo WAV (Click Left / Track Right)', price: 75000, driveUrl: 'https://drive.google.com/' },
+            { name: 'Multitrack Stems WAV (Separated Tracks)', price: 130000, driveUrl: 'https://drive.google.com/' }
+          ]
+        },
+        {
+          id: 'plg-1',
+          category: 'plugin',
+          title: 'KP Vocal Chain Preset Pack',
+          meta: 'DAW Presets • Cubase / Studio One / Reaper • v2.1',
+          imageUrl: 'https://images.unsplash.com/photo-1598653222000-6b7b7a552625?auto=format&fit=crop&w=800&q=80',
+          youtubeReviewUrl: '',
+          discount: 0,
+          description: 'Kumpulan rantai efek vokal pop, rock, dan ballad siap pakai untuk hasil vokal jernih dan hangat.',
+          variants: [
+            { name: 'Standard Preset Bundle', price: 120000, driveUrl: 'https://drive.google.com/' }
+          ]
+        },
+        {
+          id: 'plg-2',
+          category: 'plugin',
+          title: 'Live Sequencer Ableton / Cubase Template',
+          meta: 'Multi-Out Routing • Click & Cue Bus • 48kHz',
+          imageUrl: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=800&q=80',
+          youtubeReviewUrl: '',
+          discount: 0,
+          description: 'Template DAW siap panggung dengan routing otomatis ke audio interface multi-channel.',
+          variants: [
+            { name: 'Full Studio & Live Template', price: 150000, driveUrl: 'https://drive.google.com/' }
+          ]
+        }
+      ],
+      packages: [
+        {
+          id: 'pkg-1',
+          name: 'Paket 1 — Raw Recording',
+          bandPrice: 500000,
+          vocalPrice: 150000,
+          description: 'Perekaman track mentah (raw audio) per lagu dengan monitoring rapi siap olah.'
+        },
+        {
+          id: 'pkg-2',
+          name: 'Paket 2 — Mixing & Mastering',
+          bandPrice: 300000,
+          vocalPrice: 100000,
+          description: 'Proses balancing, tone shaping, dinamika, dan mastering akhir untuk standar rilis/digital.'
+        },
+        {
+          id: 'pkg-3',
+          name: 'Paket 3 — Record + Mixing & Mastering',
+          bandPrice: 700000,
+          vocalPrice: 220000,
+          description: 'Paket lengkap sesi rekaman hingga hasil akhir mixing & mastering siap rilis.'
+        },
+        {
+          id: 'pkg-4',
+          name: 'Paket 4 — Record + Mixing & Mastering + Sequencer',
+          bandPrice: 850000,
+          vocalPrice: 280000,
+          description: 'Paket menyeluruh termasuk penyiapan sequencer/guide, rekaman, hingga mixing & mastering.'
+        }
+      ],
+      videos: [
+        {
+          id: 'vid-1',
+          title: 'Dewa 19 — Kangen (Live Studio Session)',
+          genre: 'Pop / Rock • Studio Recording',
+          youtubeId: 'M7lc1UVf-VE'
+        }
+      ],
+      services: [
+        { title: 'Sequencer Production', desc: 'Pembuatan backing track Stereo & Multitrack WAV 48kHz/24-bit presisi untuk kebutuhan live band dan event.' },
+        { title: 'All-Genre Studio Recording', desc: 'Sesi perekaman vokal, gitar, bass, drum, dan instrumen akustik dengan monitoring nyaman.' },
+        { title: 'Mixing & Mastering', desc: 'Penyempurnaan keseimbangan frekuensi, dinamika, dan loudness siap distribusi Spotify, Apple Music, dan YouTube.' },
+        { title: 'Music Arrangement & Jingle', desc: 'Aransemen lagu orisinal, lagu cover, scoring konten, hingga jingle komersial.' },
+        { title: 'Audio Plugins & DAW Templates', desc: 'Preset mixing dan template live sequencer untuk mempercepat produksi musisi mandiri.' },
+        { title: 'Raw File Delivery via Google Drive', desc: 'Pengiriman hasil track mentah (raw stems) terorganisir rapi langsung melalui Client Portal.' }
+      ],
+      faqs: [
+        { q: 'Bagaimana cara mengunduh Sequencer atau Plugin setelah membeli?', a: 'Setelah checkout dan melakukan pembayaran via QRIS/DANA/Transfer, pesanan Anda akan diverifikasi Admin. Anda bisa mengecek Kode Pesanan (ORD-...) di menu Client Portal untuk langsung membuka link Google Drive.' },
+        { q: 'Apakah file Sequencer sudah dipisah antara Click/Cue dan Musik?', a: 'Ya! Varian Stereo WAV sudah memisahkan jalur Click & Cue di kanal kiri (L) dan instrumen musik di kanal kanan (R), sedangkan varian Multitrack berisi stem terpisah.' },
+        { q: 'Bagaimana ketentuan booking sesi rekaman studio?', a: 'Isi formulir di halaman Booking Studio untuk mendapatkan Kode Booking (KPM-...), lalu lakukan konfirmasi DP minimal 50% agar jadwal sesi Anda dikunci.' },
+        { q: 'Di mana hasil rekaman mentah (Raw Audio) dikirimkan?', a: 'Seluruh hasil raw recording maupun hasil akhir mixing & mastering akan diunggah ke Google Drive dan tautannya bisa langsung diakses menggunakan Kode Booking Anda di Client Portal.' }
+      ],
+      orders: [],
+      bookings: []
+    };
+
+    function migrateLegacyBrandText(str) {
+      if (typeof str !== 'string') return str;
+      return str
+        .replace(/SENAVORA MUSICWORKS/gi, 'KP MUSIC STUDIO')
+        .replace(/SENAVORA/gi, 'KP MUSIC STUDIO');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('senavora_musicworks_state_v3');
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        const mergedSettings = { ...defaultState.settings, ...(parsed.settings || {}) };
+        mergedSettings.brandName = migrateLegacyBrandText(mergedSettings.brandName) || 'KP MUSIC STUDIO';
+        mergedSettings.danaNumber = migrateLegacyBrandText(mergedSettings.danaNumber);
+        mergedSettings.bankInfo = migrateLegacyBrandText(mergedSettings.bankInfo);
+        const migratedProducts = (parsed.products || defaultState.products).map(p => ({
+          ...p,
+          title: migrateLegacyBrandText(p.title),
+          imageUrl: p.imageUrl || getDefaultProductImage(p.category),
+          youtubeReviewUrl: p.youtubeReviewUrl || ''
+        }));
+        return {
+          ...JSON.parse(JSON.stringify(defaultState)),
+          ...parsed,
+          settings: mergedSettings,
+          products: migratedProducts
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    let state = loadState();
+    let cart = [];
+    let currentStoreFilter = 'all';
+    let selectedModalProduct = null;
+    let selectedModalVariantIdx = 0;
+    let modalMediaSlides = [];
+    let currentModalSlideIdx = 0;
+    let isModalVideoMuted = false;
+    let isAdminUnlocked = false;
+
+    function saveStudioState(skipCloud) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Storage warning:', e);
+      }
+      if (!skipCloud && typeof window.cloudSyncPushFn === 'function') {
+        window.cloudSyncPushFn(state);
+      }
+    }
+
+    // Bridge for Real-Time Cloud Sync module
+    window.getLocalStudioState = function () {
+      return state;
+    };
+
+    window.applyRemoteStudioState = function (remoteData) {
+      if (!remoteData || typeof remoteData !== 'object') return;
+      const mergedSettings = { ...state.settings, ...(remoteData.settings || {}) };
+      mergedSettings.brandName = migrateLegacyBrandText(mergedSettings.brandName) || 'KP MUSIC STUDIO';
+      mergedSettings.danaNumber = migrateLegacyBrandText(mergedSettings.danaNumber);
+      mergedSettings.bankInfo = migrateLegacyBrandText(mergedSettings.bankInfo);
+      const remoteProducts = Array.isArray(remoteData.products)
+        ? remoteData.products.map(p => ({
+            ...p,
+            title: migrateLegacyBrandText(p.title),
+            imageUrl: p.imageUrl || getDefaultProductImage(p.category),
+            youtubeReviewUrl: p.youtubeReviewUrl || ''
+          }))
+        : state.products;
+      state = {
+        ...state,
+        ...remoteData,
+        settings: mergedSettings,
+        products: remoteProducts
+      };
+      saveStudioState(true);
+      applyAllUIUpdates();
+    };
+
+    function formatPrice(idrAmount) {
+      const cfg = CURRENCY_RATES[state.currency] || CURRENCY_RATES.IDR;
+      const converted = Number(idrAmount || 0) * cfg.rate;
+      if (cfg.decimals === 0) {
+        return cfg.symbol + Math.round(converted).toLocaleString('id-ID');
+      }
+      return cfg.symbol + converted.toFixed(cfg.decimals);
+    }
+
+    function changeCurrency(code) {
+      state.currency = code;
+      saveStudioState(true);
+      applyAllUIUpdates();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBox');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3800);
+    }
+
+    function navigateTo(pageId, subFilter) {
+      if (pageId === 'admin' && !isAdminUnlocked) {
+        openAdminGate();
+        return;
+      }
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('page-' + pageId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.nav === pageId) {
+          btn.classList.add('bg-champagne', 'text-obsidian');
+          btn.classList.remove('text-gray-300');
+        } else {
+          btn.classList.remove('bg-champagne', 'text-obsidian');
+          btn.classList.add('text-gray-300');
+        }
+      });
+
+      if (pageId === 'store' && subFilter) {
+        setStoreFilter(subFilter);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenuDrawer').classList.toggle('hidden');
+    }
+
+    function openStudioWhatsApp(text) {
+      const phone = (state.settings.waNumber || '6281234567890').replace(/[^0-9]/g, '');
+      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(text), '_blank');
+    }
+
+    function extractYoutubeId(input) {
+      if (!input) return 'M7lc1UVf-VE';
+      const trimmed = input.trim();
+      const match = trimmed.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : trimmed;
+    }
+
+    function renderVideoCards(containerId, list) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = list.map(v => `
+        <div class="glass-panel rounded-3xl overflow-hidden border border-white/10">
+          <div class="aspect-video bg-black">
+            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${v.youtubeId}" title="${v.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="p-4">
+            <span class="text-[11px] font-bold text-champagne uppercase">${v.genre}</span>
+            <h3 class="font-display font-bold text-base text-white mt-1">${v.title}</h3>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getDefaultProductImage(category) {
+      return category === 'sequencer'
+        ? 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=800&q=80'
+        : 'https://images.unsplash.com/photo-1598653222000-6b7b7a552625?auto=format&fit=crop&w=800&q=80';
+    }
+
+    function renderProductCardHtml(p, index) {
+      const basePrice = p.variants[0] ? p.variants[0].price : 0;
+      const finalPrice = p.discount > 0 ? Math.round(basePrice * (1 - p.discount / 100)) : basePrice;
+      const imgSrc = p.imageUrl || getDefaultProductImage(p.category);
+      const hasReview = Boolean(p.youtubeReviewUrl && p.youtubeReviewUrl.trim());
+      const trackNum = String((typeof index === 'number' ? index : 0) + 1).padStart(2, '0');
+      const variantCount = Array.isArray(p.variants) ? p.variants.length : 1;
+
+      return `
+        <div onclick="openProductModal('${p.id}')" class="group relative glass-panel rounded-2xl sm:rounded-3xl p-3.5 sm:px-5 sm:py-4 border border-white/10 hover:border-champagne/60 bg-gradient-to-r from-charcoal/95 via-slatepanel/70 to-charcoal/95 hover:from-slatepanel/90 hover:to-charcoal transition-all duration-300 shadow-lg hover:shadow-amber-500/10 cursor-pointer">
+          <div class="flex flex-col lg:grid lg:grid-cols-12 lg:items-center gap-4">
+            
+            <!-- Left Section: Track Number + Thumbnail + Title & Meta -->
+            <div class="lg:col-span-6 flex items-center gap-3.5 sm:gap-4 min-w-0">
+              <div class="hidden sm:flex flex-col items-center justify-center w-8 shrink-0">
+                <span class="font-mono text-xs font-extrabold text-gray-500 group-hover:text-champagne transition">${trackNum}</span>
+                <span class="mt-1 flex items-end gap-0.5 h-2.5 opacity-40 group-hover:opacity-100 transition">
+                  <span class="w-0.5 h-1.5 bg-champagne rounded-full"></span>
+                  <span class="w-0.5 h-2.5 bg-champagne rounded-full"></span>
+                  <span class="w-0.5 h-1 bg-champagne rounded-full"></span>
+                </span>
+              </div>
+
+              <!-- Compact Studio Cover Thumbnail -->
+              <div class="relative w-20 h-16 sm:w-24 sm:h-16 rounded-2xl bg-obsidian overflow-hidden border border-white/15 group-hover:border-champagne/50 shrink-0 shadow-md">
+                <img src="${imgSrc}" alt="${p.title}" onerror="this.src='${getDefaultProductImage(p.category)}'" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                <div class="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition"></div>
+                ${hasReview ? `
+                  <span title="Tersedia Video Review YouTube" class="absolute inset-0 flex items-center justify-center">
+                    <span class="w-7 h-7 rounded-full bg-red-600/90 text-white flex items-center justify-center text-[10px] shadow-lg ring-2 ring-white/30 group-hover:scale-110 transition">▶</span>
+                  </span>
+                ` : ''}
+              </div>
+
+              <!-- Product Title, Badges & Specs -->
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider ${p.category === 'sequencer' ? 'bg-champagne/15 text-champagne-light border border-champagne/30' : 'bg-sky-500/15 text-sky-300 border border-sky-400/30'}">
+                    ${p.category === 'sequencer' ? 'Sequencer WAV' : 'Plugin & Software'}
+                  </span>
+                  ${hasReview ? `<span class="px-2 py-0.5 rounded-md bg-red-500/15 border border-red-400/30 text-red-300 text-[10px] font-bold">▶ Video Preview</span>` : ''}
+                  ${p.discount > 0 ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-extrabold">Hemat ${p.discount}%</span>` : ''}
+                </div>
+                <h3 class="font-display font-extrabold text-sm sm:text-base text-white group-hover:text-champagne-light transition truncate">${p.title}</h3>
+                <p class="text-[11px] text-gray-400 truncate mt-0.5">${p.meta}</p>
+              </div>
+            </div>
+
+            <!-- Middle Section: Variant Pills -->
+            <div class="lg:col-span-2 flex lg:justify-center items-center">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-gray-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-champagne"></span>
+                <span>${variantCount} Pilihan Paket</span>
+              </span>
+            </div>
+
+            <!-- Price Section -->
+            <div class="lg:col-span-2 flex items-center justify-between lg:justify-end border-t lg:border-t-0 border-white/10 pt-3 lg:pt-0">
+              <div class="lg:text-right">
+                ${p.discount > 0 ? `<span class="block text-[11px] text-gray-500 line-through">${formatPrice(basePrice)}</span>` : ''}
+                <span class="font-display font-extrabold text-base sm:text-lg text-champagne-light">${formatPrice(finalPrice)}</span>
+              </div>
+
+              <!-- Mobile Action Button -->
+              <button type="button" onclick="event.stopPropagation(); openProductModal('${p.id}');" class="lg:hidden px-4 py-2 rounded-xl bg-champagne hover:bg-champagne-light text-obsidian font-display font-extrabold text-xs transition shadow-md cursor-pointer">
+                Detail &amp; Beli →
+              </button>
+            </div>
+
+            <!-- Desktop Action Button -->
+            <div class="hidden lg:flex lg:col-span-2 justify-end">
+              <button type="button" onclick="event.stopPropagation(); openProductModal('${p.id}');" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-champagne hover:bg-champagne-light text-obsidian font-display font-extrabold text-xs transition shadow-md shadow-amber-500/10 group-hover:translate-x-0.5 cursor-pointer">
+                <span>Pilih Paket</span>
+                <span>→</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      `;
+    }
+
+    function setStoreFilter(filter) {
+      currentStoreFilter = filter;
+      document.querySelectorAll('.store-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-champagne', 'text-obsidian');
+        btn.classList.add('bg-white/10', 'text-gray-200');
+      });
+      const activeBtn = document.getElementById('filter-' + filter);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-champagne', 'text-obsidian');
+        activeBtn.classList.remove('bg-white/10', 'text-gray-200');
+      }
+      renderStoreCatalog();
+    }
+
+    function renderStoreCatalog() {
+      const grid = document.getElementById('storeCatalogGrid');
+      if (!grid) return;
+      const query = (document.getElementById('storeSearchInput')?.value || '').toLowerCase();
+      const filtered = state.products.filter(p => {
+        const matchCat = currentStoreFilter === 'all' || p.category === currentStoreFilter;
+        const matchQuery = !query || p.title.toLowerCase().includes(query) || p.meta.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+      grid.innerHTML = filtered.length
+        ? filtered.map((p, idx) => renderProductCardHtml(p, idx)).join('')
+        : '<p class="text-sm text-gray-400 text-center py-8">Produk tidak ditemukan.</p>';
+    }
+
+    function setStoreFilter(filter) {
+      currentStoreFilter = filter;
+      document.querySelectorAll('.store-filter-btn').forEach(btn => {
+        btn.classList.remove('bg-champagne', 'text-obsidian');
+        btn.classList.add('bg-white/10', 'text-gray-200');
+      });
+      const activeBtn = document.getElementById('filter-' + filter);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-champagne', 'text-obsidian');
+        activeBtn.classList.remove('bg-white/10', 'text-gray-200');
+      }
+      renderStoreCatalog();
+    }
+
+    function renderStoreCatalog() {
+      const grid = document.getElementById('storeCatalogGrid');
+      if (!grid) return;
+      const query = (document.getElementById('storeSearchInput')?.value || '').toLowerCase();
+      const filtered = state.products.filter(p => {
+        const matchCat = currentStoreFilter === 'all' || p.category === currentStoreFilter;
+        const matchQuery = !query || p.title.toLowerCase().includes(query) || p.meta.toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+      grid.innerHTML = filtered.length
+        ? filtered.map(renderProductCardHtml).join('')
+        : '<p class="text-sm text-gray-400 col-span-full text-center py-8">Produk tidak ditemukan.</p>';
+    }
+
+    function openProductModal(prodId) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+      selectedModalProduct = prod;
+      selectedModalVariantIdx = 0;
+      isModalVideoMuted = false;
+
+      const brand = state.settings.brandName || 'KP MUSIC STUDIO';
+      document.getElementById('modalStudioBrandName').textContent = brand;
+      const modalLogoBox = document.getElementById('modalStudioLogoBox');
+      if (modalLogoBox) {
+        modalLogoBox.innerHTML = state.settings.logoUrl
+          ? `<img src="${state.settings.logoUrl}" alt="Logo" class="w-full h-full object-cover" />`
+          : 'KP';
+      }
+
+      document.getElementById('modalProdCategory').textContent = prod.category === 'sequencer'
+        ? 'Sequencer WAV • Stereo & Multitrack'
+        : 'Plugin & Software • Digital Audio Tools';
+      document.getElementById('modalProdTitle').textContent = prod.title;
+      document.getElementById('modalProdMeta').textContent = prod.meta;
+      document.getElementById('modalProdDesc').textContent = prod.description || '';
+
+      const imgEl = document.getElementById('modalProdImage');
+      const imgSrc = prod.imageUrl || getDefaultProductImage(prod.category);
+      if (imgEl) imgEl.src = imgSrc;
+
+      const rawYt = (prod.youtubeReviewUrl || '').trim();
+      const ytExternal = document.getElementById('modalProdYoutubeExternal');
+      modalMediaSlides = [];
+
+      if (rawYt) {
+        const ytId = extractYoutubeId(rawYt);
+        modalMediaSlides.push({ type: 'video', ytId });
+        if (ytExternal) {
+          ytExternal.href = rawYt.startsWith('http') ? rawYt : ('https://www.youtube.com/watch?v=' + ytId);
+          ytExternal.classList.remove('hidden');
+        }
+      } else if (ytExternal) {
+        ytExternal.classList.add('hidden');
+      }
+
+      modalMediaSlides.push({ type: 'image', src: imgSrc });
+      currentModalSlideIdx = 0;
+      renderModalMediaCarousel();
+
+      renderModalVariants();
+      document.getElementById('productModal').classList.remove('hidden');
+    }
+
+    function buildYoutubeAutoplayEmbedUrl(ytId, muted) {
+      const muteParam = muted ? '1' : '0';
+      return `https://www.youtube.com/embed/${ytId}?autoplay=1&mute=${muteParam}&playsinline=1&rel=0&modestbranding=1`;
+    }
+
+    function renderModalMediaCarousel() {
+      const videoSlide = document.getElementById('modalMediaVideoSlide');
+      const imageSlide = document.getElementById('modalMediaImageSlide');
+      const ytIframe = document.getElementById('modalProdYoutubeIframe');
+      const prevBtn = document.getElementById('modalCarouselPrev');
+      const nextBtn = document.getElementById('modalCarouselNext');
+      const dotsWrap = document.getElementById('modalCarouselDots');
+      const muteBtn = document.getElementById('modalMuteToggleBtn');
+
+      const activeSlide = modalMediaSlides[currentModalSlideIdx] || { type: 'image' };
+      const hasMultiple = modalMediaSlides.length > 1;
+
+      if (prevBtn) prevBtn.classList.toggle('hidden', !hasMultiple);
+      if (nextBtn) nextBtn.classList.toggle('hidden', !hasMultiple);
+      if (dotsWrap) dotsWrap.classList.toggle('hidden', !hasMultiple);
+
+      if (hasMultiple) {
+        const d0 = document.getElementById('modalDot0');
+        const d1 = document.getElementById('modalDot1');
+        if (d0) d0.className = currentModalSlideIdx === 0 ? 'w-2 h-2 rounded-full bg-champagne transition' : 'w-2 h-2 rounded-full bg-white/40 transition';
+        if (d1) d1.className = currentModalSlideIdx === 1 ? 'w-2 h-2 rounded-full bg-champagne transition' : 'w-2 h-2 rounded-full bg-white/40 transition';
+      }
+
+      if (activeSlide.type === 'video') {
+        if (videoSlide) videoSlide.classList.remove('hidden');
+        if (imageSlide) imageSlide.classList.add('hidden');
+        if (ytIframe) {
+          ytIframe.src = buildYoutubeAutoplayEmbedUrl(activeSlide.ytId, isModalVideoMuted);
+        }
+        if (muteBtn) muteBtn.textContent = isModalVideoMuted ? '🔇' : '🔊';
+      } else {
+        if (ytIframe) ytIframe.src = '';
+        if (videoSlide) videoSlide.classList.add('hidden');
+        if (imageSlide) imageSlide.classList.remove('hidden');
+      }
+    }
+
+    function switchProductMediaSlide(step) {
+      if (modalMediaSlides.length <= 1) return;
+      currentModalSlideIdx = (currentModalSlideIdx + step + modalMediaSlides.length) % modalMediaSlides.length;
+      renderModalMediaCarousel();
+    }
+
+    function toggleModalVideoMute() {
+      isModalVideoMuted = !isModalVideoMuted;
+      renderModalMediaCarousel();
+    }
+
+    function shareCurrentModalProduct() {
+      if (!selectedModalProduct) return;
+      const brand = state.settings.brandName || 'KP MUSIC STUDIO';
+      const activeVar = selectedModalProduct.variants[selectedModalVariantIdx] || selectedModalProduct.variants[0];
+      const basePrice = activeVar ? activeVar.price : 0;
+      const finalPrice = selectedModalProduct.discount > 0
+        ? Math.round(basePrice * (1 - selectedModalProduct.discount / 100))
+        : basePrice;
+
+      const shareUrl = window.location.href.startsWith('http')
+        ? window.location.href
+        : 'https://kpmusicstudio.id';
+      const shareText =
+        `🎵 *${selectedModalProduct.title}* — ${brand}\n` +
+        `Paket: ${activeVar ? activeVar.name : 'Standard'} (${formatPrice(finalPrice)})\n` +
+        `${selectedModalProduct.meta}\n` +
+        `${shareUrl}`;
+
+      // Selalu salin ke clipboard terlebih dahulu agar tombol Share langsung bereaksi
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = shareText;
+        tempInput.setAttribute('readonly', '');
+        tempInput.style.position = 'fixed';
+        tempInput.style.opacity = '0';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        tempInput.remove();
+      } catch (e) {}
+
+      showToast('✓ Info & link produk berhasil disalin ke clipboard!');
+
+      // Jika browser mendukung Web Share API (HP / browser modern), buka juga dialog share
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        navigator.share({
+          title: `${selectedModalProduct.title} — ${brand}`,
+          text: shareText,
+          url: shareUrl
+        }).catch(() => {});
+      }
+    }
+
+    function renderModalVariants() {
+      const container = document.getElementById('modalVariantOptions');
+      const activePriceEl = document.getElementById('modalProdActivePrice');
+      const origPriceEl = document.getElementById('modalProdOriginalPrice');
+      if (!selectedModalProduct || !container) return;
+
+      const activeVar = selectedModalProduct.variants[selectedModalVariantIdx] || selectedModalProduct.variants[0];
+      if (activeVar && activePriceEl) {
+        const activeFinal = selectedModalProduct.discount > 0
+          ? Math.round(activeVar.price * (1 - selectedModalProduct.discount / 100))
+          : activeVar.price;
+        activePriceEl.textContent = formatPrice(activeFinal);
+        if (origPriceEl) {
+          if (selectedModalProduct.discount > 0) {
+            origPriceEl.textContent = formatPrice(activeVar.price);
+            origPriceEl.classList.remove('hidden');
+          } else {
+            origPriceEl.classList.add('hidden');
+          }
+        }
+      }
+
+      container.innerHTML = selectedModalProduct.variants.map((v, idx) => {
+        const finalPrice = selectedModalProduct.discount > 0
+          ? Math.round(v.price * (1 - selectedModalProduct.discount / 100))
+          : v.price;
+        const isSel = idx === selectedModalVariantIdx;
+        return `
+          <button type="button" onclick="selectedModalVariantIdx = ${idx}; renderModalVariants();" class="w-full text-left px-4 py-3 rounded-xl border transition flex items-center justify-between gap-3 cursor-pointer ${isSel ? 'bg-champagne/15 border-champagne text-white shadow-md' : 'bg-slatepanel/70 hover:bg-slatepanel border-white/10 text-gray-300'}">
+            <div>
+              <span class="block text-xs sm:text-sm font-bold ${isSel ? 'text-white' : 'text-gray-200'}">${v.name}</span>
+              <span class="block text-[11px] font-semibold ${isSel ? 'text-champagne-light' : 'text-gray-400'}">${formatPrice(finalPrice)}</span>
+            </div>
+            <span class="text-[11px] font-medium ${isSel ? 'text-champagne' : 'text-gray-400'}">Unlimited</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function closeProductModal() {
+      const ytIframe = document.getElementById('modalProdYoutubeIframe');
+      if (ytIframe) ytIframe.src = '';
+      document.getElementById('productModal').classList.add('hidden');
+    }
+
+    function addSelectedProductToCart(openCheckoutImmediately) {
+      if (!selectedModalProduct) return;
+      const variant = selectedModalProduct.variants[selectedModalVariantIdx];
+      const finalPrice = selectedModalProduct.discount > 0
+        ? Math.round(variant.price * (1 - selectedModalProduct.discount / 100))
+        : variant.price;
+
+      cart.push({
+        productId: selectedModalProduct.id,
+        title: selectedModalProduct.title,
+        variantName: variant.name,
+        price: finalPrice,
+        driveUrl: variant.driveUrl
+      });
+      updateCartBadge();
+      closeProductModal();
+      showToast('Ditambahkan ke keranjang!');
+      if (openCheckoutImmediately) openCartModal();
+    }
+
+    function updateCartBadge() {
+      const badge = document.getElementById('cartCountBadge');
+      if (badge) badge.textContent = cart.length;
+    }
+
+    function openCartModal() {
+      renderCartItems();
+      updateCheckoutPaymentBox();
+      document.getElementById('cartModal').classList.remove('hidden');
+    }
+
+    function closeCartModal() {
+      document.getElementById('cartModal').classList.add('hidden');
+    }
+
+    function renderCartItems() {
+      const box = document.getElementById('cartItemsContainer');
+      const totalEl = document.getElementById('cartTotalDisplay');
+      if (!box || !totalEl) return;
+
+      if (!cart.length) {
+        box.innerHTML = '<p class="text-xs text-gray-400 text-center py-4">Keranjang masih kosong.</p>';
+        totalEl.textContent = formatPrice(0);
+        return;
+      }
+
+      let total = 0;
+      box.innerHTML = cart.map((item, idx) => {
+        total += item.price;
+        return `
+          <div class="flex items-center justify-between gap-3 bg-charcoal border border-white/10 rounded-xl p-3">
+            <div>
+              <p class="text-xs font-bold text-white">${item.title}</p>
+              <p class="text-[11px] text-gray-400">${item.variantName}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-champagne-light">${formatPrice(item.price)}</span>
+              <button type="button" onclick="cart.splice(${idx}, 1); updateCartBadge(); renderCartItems();" class="text-red-400 hover:text-red-300 text-xs font-bold cursor-pointer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      totalEl.textContent = formatPrice(total);
+    }
+
+    function updateCheckoutPaymentBox() {
+      const method = document.getElementById('checkoutPaymentMethod')?.value || 'QRIS';
+      const box = document.getElementById('checkoutPaymentDetails');
+      if (!box) return;
+
+      if (method === 'QRIS') {
+        const qrisHtml = state.settings.qrisImageUrl
+          ? `<img src="${state.settings.qrisImageUrl}" alt="QRIS Studio" class="w-44 h-44 object-contain rounded-xl bg-white p-2 mx-auto" />`
+          : `<p class="text-[11px] text-amber-300">Barcode QRIS belum diunggah Admin. Silakan transfer via DANA: <strong>${state.settings.danaNumber}</strong></p>`;
+        box.innerHTML = `<p class="font-semibold text-white">Scan QRIS Studio di bawah ini:</p>${qrisHtml}`;
+      } else if (method === 'DANA') {
+        box.innerHTML = `<p>Transfer ke Akun DANA Studio:</p><p class="font-bold text-champagne-light text-sm">${state.settings.danaNumber}</p>`;
+      } else {
+        box.innerHTML = `<p>Transfer Bank Studio:</p><p class="font-bold text-champagne-light text-sm">${state.settings.bankInfo}</p>`;
+      }
+    }
+
+    function submitDigitalOrder(e) {
+      e.preventDefault();
+      if (!cart.length) {
+        showToast('Keranjang belanja masih kosong.');
+        return;
+      }
+      const buyerName = document.getElementById('checkoutBuyerName').value.trim();
+      const buyerWa = document.getElementById('checkoutBuyerWa').value.trim();
+      const method = document.getElementById('checkoutPaymentMethod').value;
+      const total = cart.reduce((sum, item) => sum + item.price, 0);
+      const orderCode = 'ORD-' + Math.floor(100 + Math.random() * 900);
+      const purchasedItems = [...cart];
+
+      const newOrder = {
+        code: orderCode,
+        buyerName,
+        buyerWa,
+        method,
+        total,
+        status: 'Menunggu Verifikasi Admin',
+        approved: false,
+        items: purchasedItems,
+        createdAt: new Date().toLocaleString('id-ID')
+      };
+
+      state.orders.unshift(newOrder);
+
+      cart = [];
+      updateCartBadge();
+      saveStudioState();
+      closeCartModal();
+      updateAdminAlertBadge();
+
+      document.getElementById('portalCodeInput').value = orderCode;
+      navigateTo('portal');
+      lookupClientCode();
+
+      // Kirim notifikasi langsung ke WhatsApp Admin & buka notifikasi Email jika diperlukan
+      notifyAdminNewOrder(newOrder, 'whatsapp');
+      showToast('Pesanan dicatat (' + orderCode + ')! Notifikasi langsung dikirim ke Admin.');
+    }
+
+    function buildAdminOrderNotificationMessage(order) {
+      const brand = state.settings.brandName || 'KP MUSIC STUDIO';
+      const itemsText = order.items
+        .map((it, idx) => `${idx + 1}. ${it.title} (${it.variantName}) - ${formatPrice(it.price)}`)
+        .join('\n');
+      return (
+        `🔔 *PESANAN BARU — ${brand}*\n\n` +
+        `• Kode Pesanan: *${order.code}*\n` +
+        `• Nama Pembeli: *${order.buyerName}*\n` +
+        `• No. WhatsApp: ${order.buyerWa}\n` +
+        `• Metode Bayar: ${order.method}\n` +
+        `• Total Bayar: *${formatPrice(order.total)}*\n` +
+        `• Waktu: ${order.createdAt}\n\n` +
+        `*Rincian Produk:*\n${itemsText}\n\n` +
+        `Mohon verifikasi pembayaran agar link Google Drive otomatis terbuka di Client Portal.`
+      );
+    }
+
+    function notifyAdminNewOrder(order, channel) {
+      if (!order) return;
+      const brand = state.settings.brandName || 'KP MUSIC STUDIO';
+      const message = buildAdminOrderNotificationMessage(order);
+      if (channel === 'email') {
+        const adminEmail = (state.settings.adminEmail || 'amisofficial26@gmail.com').trim();
+        const subject = `[${brand}] Pesanan Baru ${order.code} - ${order.buyerName}`;
+        const mailtoUrl = `mailto:${encodeURIComponent(adminEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message.replace(/\*/g, ''))}`;
+        window.open(mailtoUrl, '_blank');
+      } else {
+        openStudioWhatsApp(message);
+      }
+    }
+
+    function notifyAdminByCode(code, channel) {
+      const order = state.orders.find(o => o.code === code);
+      if (order) {
+        notifyAdminNewOrder(order, channel);
+        return;
+      }
+      const booking = state.bookings.find(b => b.code === code);
+      if (booking) {
+        const brand = state.settings.brandName || 'KP MUSIC STUDIO';
+        const msg =
+          `🔔 *BOOKING STUDIO BARU — ${brand}*\n\n` +
+          `• Kode Booking: *${booking.code}*\n` +
+          `• Klien / Band: *${booking.clientName}*\n` +
+          `• No. WhatsApp: ${booking.clientWa}\n` +
+          `• Paket: ${booking.packageName} (${booking.formation}, ${booking.songs} lagu)\n` +
+          `• Jadwal: ${booking.date} pukul ${booking.time}\n` +
+          `• Genre: ${booking.genre}\n` +
+          `• Estimasi Total: *${formatPrice(booking.total)}*`;
+        if (channel === 'email') {
+          const adminEmail = (state.settings.adminEmail || 'amisofficial26@gmail.com').trim();
+          const subject = `[${brand}] Booking Studio ${booking.code} - ${booking.clientName}`;
+          window.open(`mailto:${encodeURIComponent(adminEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg.replace(/\*/g, ''))}`, '_blank');
+        } else {
+          openStudioWhatsApp(msg);
+        }
+      }
+    }
+
+    function lockAdminAndExit() {
+      isAdminUnlocked = false;
+      navigateTo('home');
+      showToast('Portal Admin dikunci.');
+    }
+
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('adminPanel-' + tabName)?.classList.remove('hidden');
+
+      document.querySelectorAll('.admin-tab-btn').forEach(b => {
+        b.classList.remove('bg-champagne', 'text-obsidian');
+        b.classList.add('bg-white/10', 'text-gray-200');
+      });
+      const active = document.getElementById('adminTabBtn-' + tabName);
+      if (active) {
+        active.classList.add('bg-champagne', 'text-obsidian');
+        active.classList.remove('bg-white/10', 'text-gray-200');
+      }
+    }
+
+    function renderAdminAll() {
+      renderAdminProducts();
+      renderAdminOrdersAndBookings();
+      renderAdminPackages();
+      renderAdminVideos();
+      renderAdminSettings();
+    }
+
+    function updateAdminProductImagePreview(url) {
+      const box = document.getElementById('adminProdImagePreviewBox');
+      if (!box) return;
+      const trimmed = (url || '').trim();
+      box.innerHTML = trimmed
+        ? `<img src="${trimmed}" alt="Preview Produk" class="w-full h-full object-cover" />`
+        : 'Belum ada gambar';
+    }
+
+    function handleProductImageUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = ev.target.result;
+        document.getElementById('prodImageUrl').value = dataUrl;
+        updateAdminProductImagePreview(dataUrl);
+        showToast('Gambar produk berhasil dimuat! Klik Simpan Produk untuk menerapkan.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearAdminProductImage() {
+      document.getElementById('prodImageUrl').value = '';
+      const fileIn = document.getElementById('prodImageFileInput');
+      if (fileIn) fileIn.value = '';
+      updateAdminProductImagePreview('');
+    }
+
+    function renderAdminProducts() {
+      const list = document.getElementById('adminProductList');
+      if (!list) return;
+      list.innerHTML = state.products.map(p => {
+        const thumb = p.imageUrl || getDefaultProductImage(p.category);
+        const hasYt = Boolean(p.youtubeReviewUrl && p.youtubeReviewUrl.trim());
+        return `
+          <div class="bg-charcoal border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <img src="${thumb}" alt="${p.title}" onerror="this.src='${getDefaultProductImage(p.category)}'" class="w-16 h-12 rounded-xl object-cover border border-white/15 shrink-0" />
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase text-champagne">${p.category === 'sequencer' ? 'Sequencer WAV' : 'Plugin & Software'}</span>
+                  ${hasYt ? `<span class="px-2 py-0.5 rounded bg-red-500/20 text-red-300 text-[10px] font-bold">▶ Review YouTube Aktif</span>` : ''}
+                </div>
+                <p class="font-bold text-sm text-white">${p.title}</p>
+                <p class="text-xs text-gray-400">${p.meta} • ${formatPrice(p.variants[0]?.price || 0)}</p>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="editAdminProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold cursor-pointer">Edit</button>
+              <button type="button" onclick="deleteAdminProduct('${p.id}')" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-200 text-xs font-bold cursor-pointer">Hapus</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function editAdminProduct(id) {
+      const p = state.products.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('prodEditId').value = p.id;
+      document.getElementById('prodTitle').value = p.title;
+      document.getElementById('prodCategory').value = p.category;
+      document.getElementById('prodMeta').value = p.meta;
+      document.getElementById('prodDiscount').value = p.discount || 0;
+      document.getElementById('prodImageUrl').value = p.imageUrl || '';
+      updateAdminProductImagePreview(p.imageUrl || '');
+      document.getElementById('prodYoutubeUrl').value = p.youtubeReviewUrl || '';
+      document.getElementById('prodPrice1').value = p.variants[0]?.price || 0;
+      document.getElementById('prodDrive1').value = p.variants[0]?.driveUrl || '';
+      document.getElementById('prodPrice2').value = p.variants[1]?.price || '';
+      document.getElementById('prodDrive2').value = p.variants[1]?.driveUrl || '';
+      document.getElementById('prodDesc').value = p.description || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetProductForm() {
+      document.getElementById('prodEditId').value = '';
+      document.getElementById('prodTitle').value = '';
+      document.getElementById('prodMeta').value = '';
+      document.getElementById('prodDiscount').value = 0;
+      clearAdminProductImage();
+      document.getElementById('prodYoutubeUrl').value = '';
+      document.getElementById('prodPrice1').value = 75000;
+      document.getElementById('prodDrive1').value = '';
+      document.getElementById('prodPrice2').value = '';
+      document.getElementById('prodDrive2').value = '';
+      document.getElementById('prodDesc').value = '';
+    }
+
+    function saveAdminProduct(e) {
+      e.preventDefault();
+      const editId = document.getElementById('prodEditId').value;
+      const category = document.getElementById('prodCategory').value;
+      const imageUrl = (document.getElementById('prodImageUrl')?.value || '').trim();
+      const youtubeReviewUrl = (document.getElementById('prodYoutubeUrl')?.value || '').trim();
+      const variants = [
+        {
+          name: category === 'sequencer' ? 'Stereo WAV (Click Left / Track Right)' : 'Standard License / Preset',
+          price: Number(document.getElementById('prodPrice1').value || 0),
+          driveUrl: document.getElementById('prodDrive1').value.trim()
+        }
+      ];
+      const p2 = Number(document.getElementById('prodPrice2').value || 0);
+      const d2 = document.getElementById('prodDrive2').value.trim();
+      if (p2 > 0 && d2) {
+        variants.push({
+          name: 'Multitrack Stems WAV (Separated Tracks)',
+          price: p2,
+          driveUrl: d2
+        });
+      }
+
+      const payload = {
+        id: editId || 'prod-' + Date.now(),
+        title: document.getElementById('prodTitle').value.trim(),
+        category,
+        meta: document.getElementById('prodMeta').value.trim(),
+        imageUrl: imageUrl || getDefaultProductImage(category),
+        youtubeReviewUrl,
+        discount: Number(document.getElementById('prodDiscount').value || 0),
+        description: document.getElementById('prodDesc').value.trim(),
+        variants
+      };
+
+      if (editId) {
+        const idx = state.products.findIndex(p => p.id === editId);
+        if (idx !== -1) state.products[idx] = payload;
+      } else {
+        state.products.unshift(payload);
+      }
+
+      saveStudioState();
+      resetProductForm();
+      applyAllUIUpdates();
+      showToast('Produk, gambar & link review YouTube berhasil disimpan!');
+    }
+
+    function deleteAdminProduct(id) {
+      state.products = state.products.filter(p => p.id !== id);
+      saveStudioState();
+      applyAllUIUpdates();
+      showToast('Produk dihapus.');
+    }
+
+    function renderBookingPackages() {
+      const grid = document.getElementById('bookingPackagesGrid');
+      const select = document.getElementById('bookPackageSelect');
+      if (grid) {
+        grid.innerHTML = state.packages.map(pkg => `
+          <div class="glass-panel rounded-3xl p-5 border border-white/10 flex flex-col justify-between">
+            <div>
+              <h3 class="font-display font-extrabold text-base text-white">${pkg.name}</h3>
+              <p class="text-xs text-gray-300 mt-2 leading-relaxed">${pkg.description}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-white/10 space-y-1">
+              <div class="flex justify-between text-xs">
+                <span class="text-gray-400">Full Band:</span>
+                <span class="font-bold text-champagne-light">${formatPrice(pkg.bandPrice)}</span>
+              </div>
+              <div class="flex justify-between text-xs">
+                <span class="text-gray-400">Vokal + 1 Instrumen:</span>
+                <span class="font-bold text-white">${formatPrice(pkg.vocalPrice)}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      if (select) {
+        select.innerHTML = state.packages.map(pkg => `<option value="${pkg.id}">${pkg.name}</option>`).join('');
+      }
+      recalculateBookingEstimate();
+    }
+
+    function recalculateBookingEstimate() {
+      const pkgId = document.getElementById('bookPackageSelect')?.value;
+      const formation = document.getElementById('bookFormationSelect')?.value || 'band';
+      const songs = Math.max(1, Number(document.getElementById('bookSongCount')?.value || 1));
+      const pkg = state.packages.find(p => p.id === pkgId) || state.packages[0];
+      if (!pkg) return;
+
+      const unitPrice = formation === 'band' ? pkg.bandPrice : pkg.vocalPrice;
+      const total = unitPrice * songs;
+      const dpPct = Number(state.settings.dpPercent || 50);
+      const dpAmount = Math.round(total * (dpPct / 100));
+
+      const totalEl = document.getElementById('bookTotalEstimateDisplay');
+      const dpEl = document.getElementById('bookDpEstimateDisplay');
+      const pctEl = document.getElementById('bookDpPercentLabel');
+      if (totalEl) totalEl.textContent = formatPrice(total);
+      if (dpEl) dpEl.textContent = formatPrice(dpAmount);
+      if (pctEl) pctEl.textContent = dpPct;
+    }
+
+    function submitStudioBooking(e) {
+      e.preventDefault();
+      const pkgId = document.getElementById('bookPackageSelect').value;
+      const pkg = state.packages.find(p => p.id === pkgId) || state.packages[0];
+      const formation = document.getElementById('bookFormationSelect').value;
+      const songs = Math.max(1, Number(document.getElementById('bookSongCount').value || 1));
+      const unitPrice = formation === 'band' ? pkg.bandPrice : pkg.vocalPrice;
+      const total = unitPrice * songs;
+      const bookingCode = 'KPM-' + Math.floor(100 + Math.random() * 900);
+
+      state.bookings.unshift({
+        code: bookingCode,
+        clientName: document.getElementById('bookClientName').value.trim(),
+        clientWa: document.getElementById('bookClientWa').value.trim(),
+        packageName: pkg.name,
+        formation: formation === 'band' ? 'Full Band' : 'Vokal & 1 Instrumen',
+        songs,
+        genre: document.getElementById('bookGenre').value.trim(),
+        date: document.getElementById('bookDate').value,
+        time: document.getElementById('bookTime').value,
+        notes: document.getElementById('bookNotes').value.trim(),
+        total,
+        status: 'Menunggu Konfirmasi DP',
+        rawDriveUrl: ''
+      });
+
+      saveStudioState();
+      updateAdminAlertBadge();
+      document.getElementById('portalCodeInput').value = bookingCode;
+      navigateTo('portal');
+      lookupClientCode();
+      notifyAdminByCode(bookingCode, 'whatsapp');
+      showToast('Booking berhasil dikirim! Kode Booking: ' + bookingCode);
+    }
+
+    function lookupClientCode() {
+      const code = (document.getElementById('portalCodeInput')?.value || '').trim().toUpperCase();
+      const resultEl = document.getElementById('portalLookupResult');
+      if (!resultEl) return;
+      if (!code) {
+        resultEl.innerHTML = '<p class="text-xs text-amber-300">Silakan masukkan kode pesanan atau kode booking terlebih dahulu.</p>';
+        return;
+      }
+
+      const order = state.orders.find(o => o.code === code);
+      if (order) {
+        const linksHtml = order.approved
+          ? order.items.map(it => `
+              <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-white">${it.title} (${it.variantName})</span>
+                <a href="${it.driveUrl}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-obsidian text-xs font-extrabold">Buka Google Drive →</a>
+              </div>
+            `).join('')
+          : `<p class="text-xs text-amber-300">Pembayaran sedang diverifikasi Admin. Klik tombol notifikasi WhatsApp atau Email di bawah agar Admin segera memproses pesanan Anda.</p>`;
+
+        resultEl.innerHTML = `
+          <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-extrabold text-base text-white">${order.code} — ${order.buyerName}</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${order.approved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                ${order.approved ? 'Terverifikasi • Akses Terbuka' : order.status}
+              </span>
+            </div>
+            <p class="text-xs text-gray-400">Total: ${formatPrice(order.total)} • Metode: ${order.method}</p>
+            <div class="space-y-2 pt-2">${linksHtml}</div>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="notifyAdminByCode('${order.code}', 'whatsapp')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">
+                📲 Kirim Notif &amp; Bukti ke WA Admin
+              </button>
+              <button type="button" onclick="notifyAdminByCode('${order.code}', 'email')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">
+                ✉️ Kirim Notif ke Email Admin
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const booking = state.bookings.find(b => b.code === code);
+      if (booking) {
+        resultEl.innerHTML = `
+          <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
+            <div class="flex items-center justify-between">
+              <span class="font-display font-extrabold text-base text-white">${booking.code} — ${booking.clientName}</span>
+              <span class="px-2.5 py-1 rounded-full bg-champagne/20 text-champagne text-[11px] font-bold">${booking.status}</span>
+            </div>
+            <p class="text-xs text-gray-300">${booking.packageName} (${booking.formation}, ${booking.songs} lagu)</p>
+            <p class="text-xs text-gray-400">Jadwal: ${booking.date} pukul ${booking.time} • Genre: ${booking.genre}</p>
+            ${booking.rawDriveUrl
+              ? `<a href="${booking.rawDriveUrl}" target="_blank" class="inline-block px-4 py-2 rounded-xl bg-emerald-400 text-obsidian text-xs font-extrabold">Download Hasil Raw Google Drive →</a>`
+              : `<p class="text-xs text-gray-400">Link Google Drive hasil raw akan muncul di sini setelah sesi selesai.</p>`}
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" onclick="notifyAdminByCode('${booking.code}', 'whatsapp')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">
+                📲 Kirim Notif Booking ke WA Admin
+              </button>
+              <button type="button" onclick="notifyAdminByCode('${booking.code}', 'email')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">
+                ✉️ Kirim Notif ke Email Admin
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      resultEl.innerHTML = '<p class="text-xs text-red-300">Kode tidak ditemukan. Periksa kembali penulisan kode Anda.</p>';
+    }
+
+    function openAdminGate() {
+      if (isAdminUnlocked) {
+        navigateTo('admin');
+        return;
+      }
+      document.getElementById('adminLoginEmailInput').value = '';
+      document.getElementById('adminLoginPassInput').value = '';
+      document.getElementById('adminLoginModal').classList.remove('hidden');
+    }
+
+    function closeAdminLoginModal() {
+      document.getElementById('adminLoginModal').classList.add('hidden');
+    }
+
+    function verifyAdminLogin(e) {
+      e.preventDefault();
+      const emailIn = document.getElementById('adminLoginEmailInput').value.trim().toLowerCase();
+      const passIn = document.getElementById('adminLoginPassInput').value.trim();
+
+      const validEmail = (state.settings.adminEmail || 'amisofficial26@gmail.com').trim().toLowerCase();
+      const validPass = (state.settings.adminPasscode || 'Kholis26lp').trim();
+
+      if (emailIn === validEmail && passIn === validPass) {
+        isAdminUnlocked = true;
+        closeAdminLoginModal();
+        renderAdminAll();
+        navigateTo('admin');
+        showToast('Selamat datang di Portal Admin!');
+      } else {
+        showToast('Email atau Password Admin salah.');
+      }
+    }
+
+    function renderAdminOrdersAndBookings() {
+      const ordersEl = document.getElementById('adminOrdersList');
+      if (ordersEl) {
+        ordersEl.innerHTML = state.orders.length ? state.orders.map((o, idx) => `
+          <div class="bg-charcoal border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-sm text-white">${o.code} — ${o.buyerName} (${o.buyerWa})</p>
+              <p class="text-xs text-gray-400">${o.items.map(i => i.title).join(', ')} • Total: ${formatPrice(o.total)}</p>
+            </div>
+            <button type="button" onclick="toggleOrderApproval(${idx})" class="px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${o.approved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-champagne text-obsidian'}">
+              ${o.approved ? '✓ Akses Drive Aktif' : 'Verifikasi & Buka Drive'}
+            </button>
+          </div>
+        `).join('') : '<p class="text-xs text-gray-400">Belum ada pesanan masuk.</p>';
+      }
+
+      const booksEl = document.getElementById('adminBookingsList');
+      if (booksEl) {
+        booksEl.innerHTML = state.bookings.length ? state.bookings.map((b, idx) => `
+          <div class="bg-charcoal border border-white/10 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p class="font-bold text-sm text-white">${b.code} — ${b.clientName} (${b.clientWa})</p>
+                <p class="text-xs text-gray-400">${b.packageName} • ${b.date} ${b.time} • ${b.songs} Lagu</p>
+              </div>
+              <select onchange="updateBookingStatus(${idx}, this.value)" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white">
+                <option ${b.status === 'Menunggu Konfirmasi DP' ? 'selected' : ''}>Menunggu Konfirmasi DP</option>
+                <option ${b.status === 'DP Terkonfirmasi / Dijadwalkan' ? 'selected' : ''}>DP Terkonfirmasi / Dijadwalkan</option>
+                <option ${b.status === 'Proses Rekaman' ? 'selected' : ''}>Proses Rekaman</option>
+                <option ${b.status === 'Hasil Raw Tersedia' ? 'selected' : ''}>Hasil Raw Tersedia</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <input type="url" value="${b.rawDriveUrl || ''}" onchange="updateBookingDrive(${idx}, this.value)" placeholder="Tempel Link Google Drive Hasil Raw..." class="flex-1 bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
+            </div>
+          </div>
+        `).join('') : '<p class="text-xs text-gray-400">Belum ada booking rekaman.</p>';
+      }
+    }
+
+    function toggleOrderApproval(idx) {
+      state.orders[idx].approved = !state.orders[idx].approved;
+      state.orders[idx].status = state.orders[idx].approved ? 'Lunas & Terverifikasi' : 'Menunggu Verifikasi Admin';
+      saveStudioState();
+      renderAdminOrdersAndBookings();
+      updateAdminAlertBadge();
+      showToast('Status pesanan diperbarui!');
+    }
+
+    function updateBookingStatus(idx, status) {
+      state.bookings[idx].status = status;
+      saveStudioState();
+      showToast('Status booking diperbarui!');
+    }
+
+    function updateBookingDrive(idx, url) {
+      state.bookings[idx].rawDriveUrl = url.trim();
+      if (url.trim()) state.bookings[idx].status = 'Hasil Raw Tersedia';
+      saveStudioState();
+      renderAdminOrdersAndBookings();
+      showToast('Link Google Drive hasil raw disimpan!');
+    }
+
+    function renderAdminPackages() {
+      const list = document.getElementById('adminPackagesList');
+      if (!list) return;
+      list.innerHTML = state.packages.map((pkg, idx) => `
+        <div class="bg-charcoal border border-white/10 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" value="${pkg.name}" onchange="state.packages[${idx}].name = this.value; saveStudioState(); renderBookingPackages();" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="number" value="${pkg.bandPrice}" onchange="state.packages[${idx}].bandPrice = Number(this.value); saveStudioState(); renderBookingPackages();" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+          <input type="number" value="${pkg.vocalPrice}" onchange="state.packages[${idx}].vocalPrice = Number(this.value); saveStudioState(); renderBookingPackages();" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+        </div>
+      `).join('');
+    }
+
+    function renderAdminVideos() {
+      const list = document.getElementById('adminVideosList');
+      if (!list) return;
+      list.innerHTML = state.videos.map((v, idx) => `
+        <div class="bg-charcoal border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <p class="font-bold text-sm text-white">${v.title}</p>
+            <p class="text-xs text-gray-400">${v.genre} • ID: ${v.youtubeId}</p>
+          </div>
+          <button type="button" onclick="state.videos.splice(${idx}, 1); saveStudioState(); applyAllUIUpdates();" class="px-3 py-1.5 rounded-lg bg-red-500/20 text-red-200 text-xs font-bold cursor-pointer">Hapus</button>
+        </div>
+      `).join('');
+    }
+
+    function addAdminVideo(e) {
+      e.preventDefault();
+      state.videos.unshift({
+        id: 'vid-' + Date.now(),
+        title: document.getElementById('vidTitle').value.trim(),
+        genre: document.getElementById('vidGenre').value.trim(),
+        youtubeId: extractYoutubeId(document.getElementById('vidYoutubeId').value)
+      });
+      document.getElementById('vidTitle').value = '';
+      document.getElementById('vidGenre').value = '';
+      document.getElementById('vidYoutubeId').value = '';
+      saveStudioState();
+      applyAllUIUpdates();
+      showToast('Video YouTube ditambahkan!');
+    }
+
+    function handleLogoUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = ev.target.result;
+        state.settings.logoUrl = dataUrl;
+        document.getElementById('setLogoUrl').value = dataUrl;
+        saveStudioState();
+        renderAdminLogoPreview(dataUrl);
+        applyAllUIUpdates();
+        showToast('Logo studio berhasil diperbarui!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeStudioLogo() {
+      state.settings.logoUrl = '';
+      document.getElementById('setLogoUrl').value = '';
+      const logoInput = document.getElementById('logoFileInput');
+      if (logoInput) logoInput.value = '';
+      saveStudioState();
+      renderAdminLogoPreview('');
+      applyAllUIUpdates();
+      showToast('Logo gambar dihapus (kembali ke inisial KP).');
+    }
+
+    function renderAdminLogoPreview(urlOverride) {
+      const box = document.getElementById('adminLogoPreviewBox');
+      if (!box) return;
+      const logoSrc = typeof urlOverride === 'string' ? urlOverride.trim() : (state.settings.logoUrl || '');
+      box.innerHTML = logoSrc
+        ? `<img src="${logoSrc}" alt="Logo Preview" class="w-full h-full object-cover" />`
+        : 'KP';
+    }
+
+    function handleQrisUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        state.settings.qrisImageUrl = ev.target.result;
+        saveStudioState();
+        renderAdminQrisPreview();
+        showToast('Gambar QRIS berhasil diunggah!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeStudioQris() {
+      state.settings.qrisImageUrl = '';
+      saveStudioState();
+      renderAdminQrisPreview();
+      showToast('Gambar QRIS dihapus.');
+    }
+
+    function renderAdminQrisPreview() {
+      const box = document.getElementById('adminQrisPreviewBox');
+      if (!box) return;
+      box.innerHTML = state.settings.qrisImageUrl
+        ? `<img src="${state.settings.qrisImageUrl}" alt="QRIS Preview" class="w-full h-full object-contain bg-white p-1" />`
+        : 'Belum ada QRIS';
+    }
+
+    function renderAdminSettings() {
+      document.getElementById('setBrandName').value = state.settings.brandName;
+      document.getElementById('setTagline').value = state.settings.tagline;
+      document.getElementById('setHeroTitle').value = state.settings.heroTitle;
+      document.getElementById('setHeroSubtitle').value = state.settings.heroSubtitle;
+      document.getElementById('setHeroBgUrl').value = state.settings.heroBgUrl;
+      document.getElementById('setLogoUrl').value = state.settings.logoUrl || '';
+      renderAdminLogoPreview(state.settings.logoUrl || '');
+      document.getElementById('setWaNumber').value = state.settings.waNumber;
+      document.getElementById('setDanaNumber').value = state.settings.danaNumber;
+      document.getElementById('setBankInfo').value = state.settings.bankInfo;
+      document.getElementById('setDpPercent').value = state.settings.dpPercent;
+      document.getElementById('setAdminEmail').value = state.settings.adminEmail || 'amisofficial26@gmail.com';
+      document.getElementById('setAdminPasscode').value = state.settings.adminPasscode;
+      const jbCfg = getJsonBinConfig();
+      const binIdInput = document.getElementById('setJsonBinId');
+      const binKeyInput = document.getElementById('setJsonBinKey');
+      if (binIdInput) binIdInput.value = jbCfg.binId || '';
+      if (binKeyInput) binKeyInput.value = jbCfg.apiKey || '';
+      renderAdminQrisPreview();
+    }
+
+    function getJsonBinConfig() {
+      try {
+        const raw = localStorage.getItem('senavora_jsonbin_config_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.binId && parsed.apiKey) return parsed;
+        }
+      } catch (e) {}
+      return {
+        binId: state.settings.jsonBinId || '6b1f2b0275de94618d5854b1',
+        apiKey: state.settings.jsonBinKey || '$2a$10$Wn7mrDy029EyZS9sbePAI.8Q8Bf65uaZYcJIPt40mUweKtTnHDQZO'
+      };
+    }
+
+    function clearCustomCloudConfig() {
+      localStorage.removeItem('senavora_jsonbin_config_v1');
+      state.settings.jsonBinId = '';
+      state.settings.jsonBinKey = '';
+      const binIdInput = document.getElementById('setJsonBinId');
+      const binKeyInput = document.getElementById('setJsonBinKey');
+      if (binIdInput) binIdInput.value = '';
+      if (binKeyInput) binKeyInput.value = '';
+      saveStudioState(true);
+      showToast('Konfigurasi JSONBin dihapus.');
+    }
+
+    function saveStudioSettings(e) {
+      e.preventDefault();
+      state.settings.brandName = document.getElementById('setBrandName').value.trim() || 'KP MUSIC STUDIO';
+      state.settings.tagline = document.getElementById('setTagline').value.trim() || 'MUSIC • AUDIO • PRODUCTION • RECORDING';
+      state.settings.heroTitle = document.getElementById('setHeroTitle').value.trim();
+      state.settings.heroSubtitle = document.getElementById('setHeroSubtitle').value.trim();
+      state.settings.heroBgUrl = document.getElementById('setHeroBgUrl').value.trim();
+      state.settings.logoUrl = document.getElementById('setLogoUrl').value.trim();
+      state.settings.waNumber = document.getElementById('setWaNumber').value.trim();
+      state.settings.danaNumber = document.getElementById('setDanaNumber').value.trim();
+      state.settings.bankInfo = document.getElementById('setBankInfo').value.trim();
+      state.settings.dpPercent = Number(document.getElementById('setDpPercent').value) || 50;
+
+      const nextEmail = document.getElementById('setAdminEmail').value.trim();
+      if (nextEmail) state.settings.adminEmail = nextEmail;
+      const nextCode = document.getElementById('setAdminPasscode').value.trim();
+      if (nextCode) state.settings.adminPasscode = nextCode;
+
+      const binId = (document.getElementById('setJsonBinId')?.value || '').trim();
+      const apiKey = (document.getElementById('setJsonBinKey')?.value || '').trim();
+      state.settings.jsonBinId = binId;
+      state.settings.jsonBinKey = apiKey;
+      if (binId && apiKey) {
+        localStorage.setItem('senavora_jsonbin_config_v1', JSON.stringify({ binId, apiKey }));
+      }
+
+      saveStudioState();
+      applyAllUIUpdates();
+      showToast('Pengaturan studio, logo & JSONBin berhasil disimpan!');
+    }
+
+    function exportStudioBackup() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(state, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', 'kp-music-studio-backup.json');
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function forcePushCloudSync() {
+      if (typeof window.cloudSyncPushFn === 'function') {
+        window.cloudSyncPushFn(state, true);
+      } else {
+        showToast('Isi Bin ID & Master Key JSONBin di Tab Settings terlebih dahulu.');
+      }
+    }
+
+    function updateAdminAlertBadge() {
+      const pendingCount = state.orders.filter(o => !o.approved).length + state.bookings.filter(b => b.status === 'Menunggu Konfirmasi DP').length;
+      const badge = document.getElementById('adminOrderAlertBadge');
+      if (!badge) return;
+      if (pendingCount > 0) {
+        badge.textContent = pendingCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function applyAllUIUpdates() {
+      const brand = state.settings.brandName || 'KP MUSIC STUDIO';
+      document.title = brand + ' — Music • Audio • Production • Recording';
+      document.getElementById('headerBrandName').textContent = brand;
+      document.getElementById('headerTagline').textContent = state.settings.tagline;
+      document.getElementById('heroTitleText').textContent = state.settings.heroTitle;
+      document.getElementById('heroSubtitleText').textContent = state.settings.heroSubtitle;
+
+      const heroBadge = document.getElementById('heroBadgeBrandText');
+      if (heroBadge) heroBadge.textContent = brand + ' • STUDIO & DIGITAL AUDIO';
+      const aboutHeading = document.getElementById('aboutBrandHeading');
+      if (aboutHeading) aboutHeading.textContent = brand;
+      const adminHeading = document.getElementById('adminHeaderBrandTitle');
+      if (adminHeading) adminHeading.textContent = 'Admin Dashboard — ' + brand;
+      const footerBrand = document.getElementById('footerBrandName');
+      if (footerBrand) footerBrand.textContent = brand;
+      const footerCopy = document.getElementById('footerCopyrightText');
+      if (footerCopy) footerCopy.textContent = '© 2026 ' + brand + '. All rights reserved.';
+
+      const heroBg = document.getElementById('heroBgImage');
+      if (heroBg && state.settings.heroBgUrl) {
+        heroBg.style.backgroundImage = `url('${state.settings.heroBgUrl}')`;
+      }
+
+      const logoBox = document.getElementById('headerLogoBox');
+      if (logoBox) {
+        logoBox.innerHTML = state.settings.logoUrl
+          ? `<img src="${state.settings.logoUrl}" alt="Logo" class="w-full h-full object-cover" />`
+          : 'KP';
+      }
+
+      const curSel = document.getElementById('currencySelector');
+      if (curSel) curSel.value = state.currency;
+
+      renderVideoCards('homeVideoGrid', state.videos.slice(0, 3));
+      renderVideoCards('portfolioVideoGrid', state.videos);
+
+      const featuredGrid = document.getElementById('homeFeaturedStoreGrid');
+      if (featuredGrid) {
+        featuredGrid.innerHTML = state.products.slice(0, 6).map((p, idx) => renderProductCardHtml(p, idx)).join('');
+      }
+
+      renderStoreCatalog();
+      renderBookingPackages();
+
+      const srvGrid = document.getElementById('servicesListGrid');
+      if (srvGrid) {
+        srvGrid.innerHTML = state.services.map(s => `
+          <div class="glass-panel rounded-3xl p-6 border border-white/10">
+            <h3 class="font-display font-bold text-lg text-white">${s.title}</h3>
+            <p class="text-xs text-gray-300 mt-2 leading-relaxed">${s.desc}</p>
+          </div>
+        `).join('');
+      }
+
+      const faqBox = document.getElementById('faqListContainer');
+      if (faqBox) {
+        faqBox.innerHTML = state.faqs.map(f => `
+          <div class="glass-panel rounded-2xl p-5 border border-white/10">
+            <h3 class="font-display font-bold text-sm text-champagne-light">${f.q}</h3>
+            <p class="text-xs text-gray-300 mt-2 leading-relaxed">${f.a}</p>
+          </div>
+        `).join('');
+      }
+
+      updateAdminAlertBadge();
+      if (isAdminUnlocked) renderAdminAll();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyAllUIUpdates();
+      navigateTo('home');
+    });
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- REAL-TIME MULTI-DEVICE CLOUD SYNC MODULE (JSONBIN.IO)                 -->
+  <!-- ===================================================================== -->
+  <script>
+    (function initKpMusicJsonBinCloud() {
+      const badge = document.getElementById('cloudSyncBadge');
+
+      async function pullFromJsonBin() {
+        const cfg = getJsonBinConfig();
+        if (!cfg.binId || !cfg.apiKey) {
+          if (badge) badge.textContent = '☁️ Cloud Sync: Isi Bin ID & Key JSONBin di Tab Settings';
+          return;
+        }
+        try {
+          const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}/latest`, {
+            method: 'GET',
+            headers: {
+              'X-Master-Key': cfg.apiKey,
+              'X-Access-Key': cfg.apiKey
+            }
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          if (json && json.record && json.record.products && typeof window.applyRemoteStudioState === 'function') {
+            window.applyRemoteStudioState(json.record);
+            if (badge) badge.textContent = '☁️ JSONBin Live (Tersinkron)';
+          }
+        } catch (err) {
+          console.warn('JSONBin pull notice:', err);
+          if (badge) badge.textContent = '☁️ JSONBin: Siap Push Data';
+        }
+      }
+
+      window.cloudSyncPushFn = async function (latestState, showManualToast) {
+        const cfg = getJsonBinConfig();
+        if (!cfg.binId || !cfg.apiKey) {
+          if (showManualToast) showToast('Masukkan Bin ID & Master Key JSONBin di Tab Settings dulu.');
+          return;
+        }
+        try {
+          if (badge) badge.textContent = '☁️ Menyimpan ke JSONBin...';
+          const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}`, {
+            method: 'PUT',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Master-Key': cfg.apiKey,
+              'X-Access-Key': cfg.apiKey
+            },
+            body: JSON.stringify(latestState)
+          });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (badge) badge.textContent = '☁️ JSONBin Live (Semua Device)';
+          if (showManualToast) showToast('Berhasil disinkronkan ke JSONBin.io!');
+        } catch (err) {
+          console.warn('JSONBin push error:', err);
+          if (badge) badge.textContent = '⚠️ Gagal Sinkron JSONBin';
+          if (showManualToast) showToast('Gagal kirim ke JSONBin. Periksa Bin ID & Key.');
+        }
+      };
+
+      window.addEventListener('DOMContentLoaded', () => {
+        pullFromJsonBin();
+      });
+    })();
+  </script>
+</body>
+</html>
