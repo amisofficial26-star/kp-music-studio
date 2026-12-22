@@ -2349,14 +2349,59 @@ async function verifyAdminLogin(e) {
       }
     }
 
-    function toggleOrderApproval(idx) {
-      state.orders[idx].approved = !state.orders[idx].approved;
-      state.orders[idx].status = state.orders[idx].approved ? 'Lunas & Terverifikasi' : 'Menunggu Verifikasi Admin';
-      saveStudioState();
-      renderAdminOrdersAndBookings();
-      updateAdminAlertBadge();
-      showToast('Status pesanan diperbarui!');
+    
+async function toggleOrderApproval(idx) {
+  const order = state.orders[idx];
+  if (!order) return;
+
+  const isApproving = !order.approved;
+
+  order.approved = isApproving;
+  order.status = isApproving
+    ? 'Lunas & Terverifikasi'
+    : 'Menunggu Verifikasi Admin';
+
+  saveStudioState();
+  renderAdminOrdersAndBookings();
+  updateAdminAlertBadge();
+
+  if (!isApproving) {
+    showToast('Verifikasi pesanan dibatalkan.');
+    return;
+  }
+
+  showToast('Memproses verifikasi dan mengirim email...');
+
+  try {
+    const { data, error } = await supabaseClient.auth.getSession();
+
+    if (error || !data?.session?.access_token) {
+      throw new Error('Sesi Admin tidak ditemukan. Silakan login ulang.');
     }
+
+    const response = await fetch('/api/send-order-notification', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${data.session.access_token}`
+      },
+      body: JSON.stringify(order)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.message || 'Email gagal dikirim.');
+    }
+
+    showToast('Pesanan terverifikasi! Email notifikasi berhasil dikirim.');
+
+  } catch (error) {
+    console.error('Notifikasi email gagal:', error);
+    showToast('Pesanan terverifikasi, tetapi email gagal: ' + error.message);
+  }
+}
+
 
     function updateBookingStatus(idx, status) {
       state.bookings[idx].status = status;
