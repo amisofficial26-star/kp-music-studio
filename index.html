@@ -1211,6 +1211,56 @@ const supabaseClient = window.supabase.createClient(
     let isModalVideoMuted = false;
     let isAdminUnlocked = false;
 
+async function fetchAdminProducts() {
+  try {
+    const response = await fetch('/api/admin-products');
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      console.error('Gagal mengambil produk:', result);
+      showToast('Gagal mengambil produk dari database.');
+      return false;
+    }
+
+    state.products = (result.products || []).map(p => {
+      const variants = [{
+        name: p.category === 'sequencer'
+          ? 'Stereo WAV (Click Left / Track Right)'
+          : 'Standard License / Preset',
+        price: Number(p.stereo_price ?? p.price ?? 0),
+        driveUrl: p.stereo_download_url || p.file_path || ''
+      }];
+
+      if (Number(p.multitrack_price || 0) > 0 || p.multitrack_download_url) {
+        variants.push({
+          name: 'Multitrack Stems WAV (Separated Tracks)',
+          price: Number(p.multitrack_price || 0),
+          driveUrl: p.multitrack_download_url || ''
+        });
+      }
+
+      return {
+        id: p.id,
+        title: p.name,
+        category: p.category,
+        meta: p.subtitle || '',
+        imageUrl: p.image_url || getDefaultProductImage(p.category),
+        youtubeReviewUrl: p.youtube_preview_url || '',
+        discount: Number(p.discount_percent || 0),
+        description: p.description || '',
+        variants
+      };
+    });
+
+    return true;
+
+  } catch (error) {
+    console.error('Kesalahan mengambil produk:', error);
+    showToast('Koneksi ke database bermasalah.');
+    return false;
+  }
+}
+
     function saveStudioState(skipCloud) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1970,53 +2020,82 @@ const supabaseClient = window.supabase.createClient(
       document.getElementById('prodDesc').value = '';
     }
 
-    function saveAdminProduct(e) {
-      e.preventDefault();
-      const editId = document.getElementById('prodEditId').value;
-      const category = document.getElementById('prodCategory').value;
-      const imageUrl = (document.getElementById('prodImageUrl')?.value || '').trim();
-      const youtubeReviewUrl = (document.getElementById('prodYoutubeUrl')?.value || '').trim();
-      const variants = [
-        {
-          name: category === 'sequencer' ? 'Stereo WAV (Click Left / Track Right)' : 'Standard License / Preset',
-          price: Number(document.getElementById('prodPrice1').value || 0),
-          driveUrl: document.getElementById('prodDrive1').value.trim()
-        }
-      ];
-      const p2 = Number(document.getElementById('prodPrice2').value || 0);
-      const d2 = document.getElementById('prodDrive2').value.trim();
-      if (p2 > 0 && d2) {
-        variants.push({
-          name: 'Multitrack Stems WAV (Separated Tracks)',
-          price: p2,
-          driveUrl: d2
-        });
-      }
+   
+async function saveAdminProduct(e) {
+  e.preventDefault();
 
-      const payload = {
-        id: editId || 'prod-' + Date.now(),
-        title: document.getElementById('prodTitle').value.trim(),
-        category,
-        meta: document.getElementById('prodMeta').value.trim(),
-        imageUrl: imageUrl || getDefaultProductImage(category),
-        youtubeReviewUrl,
-        discount: Number(document.getElementById('prodDiscount').value || 0),
-        description: document.getElementById('prodDesc').value.trim(),
-        variants
-      };
+  const editId = document.getElementById('prodEditId').value;
+  const category = document.getElementById('prodCategory').value;
 
-      if (editId) {
-        const idx = state.products.findIndex(p => p.id === editId);
-        if (idx !== -1) state.products[idx] = payload;
-      } else {
-        state.products.unshift(payload);
-      }
+  const imageUrl = (document.getElementById('prodImageUrl')?.value || '').trim();
+  const youtubeReviewUrl = (document.getElementById('prodYoutubeUrl')?.value || '').trim();
 
-      saveStudioState();
-      resetProductForm();
-      applyAllUIUpdates();
-      showToast('Produk, gambar & link review YouTube berhasil disimpan!');
+  const price1 = Number(document.getElementById('prodPrice1').value || 0);
+  const drive1 = document.getElementById('prodDrive1').value.trim();
+
+  const price2 = Number(document.getElementById('prodPrice2').value || 0);
+  const drive2 = document.getElementById('prodDrive2').value.trim();
+
+  const { data: { session } } = await supabaseClient.auth.getSession();
+
+  if (!session) {
+    showToast('Sesi login habis. Silakan login kembali.');
+    return;
+  }
+
+  const payload = {
+    name: document.getElementById('prodTitle').value.trim(),
+    category,
+    subtitle: document.getElementById('prodMeta').value.trim(),
+    description: document.getElementById('prodDesc').value.trim(),
+    price: price1,
+    file_path: drive1,
+    is_active: true,
+    discount_percent: Number(document.getElementById('prodDiscount').value || 0),
+    image_url: imageUrl || getDefaultProductImage(category),
+    youtube_preview_url: youtubeReviewUrl,
+    stereo_price: price1,
+    stereo_download_url: drive1,
+    multitrack_price: price2,
+    multitrack_download_url: drive2
+  };
+
+  if (!payload.name || price1 <= 0) {
+    showToast('Nama produk dan harga wajib diisi.');
+    return;
+  }
+
+  if (editId) payload.id = editId;
+
+  try {
+    const response = await fetch('/api/admin-products', {
+      method: editId ? 'PATCH' : 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      console.error('Gagal menyimpan produk:', result);
+      showToast('Gagal menyimpan produk ke database.');
+      return;
     }
+
+    await fetchAdminProducts();
+    resetProductForm();
+    applyAllUIUpdates();
+
+    showToast('Produk berhasil disimpan ke database Supabase!');
+
+  } catch (error) {
+    console.error('Kesalahan menyimpan produk:', error);
+    showToast('Koneksi ke database bermasalah.');
+  }
+}
 
     function deleteAdminProduct(id) {
       state.products = state.products.filter(p => p.id !== id);
@@ -2577,11 +2656,18 @@ async function verifyAdminLogin(e) {
       if (isAdminUnlocked) renderAdminAll();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      applyAllUIUpdates();
-      navigateTo('home');
-    });
-  </script>
+   
+window.addEventListener('DOMContentLoaded', async () => {
+  applyAllUIUpdates();
+  navigateTo('home');
+
+  const productsLoaded = await fetchAdminProducts();
+
+  if (productsLoaded) {
+    applyAllUIUpdates();
+  }
+});
+
 
   <!-- ===================================================================== -->
   <!-- REAL-TIME MULTI-DEVICE CLOUD SYNC MODULE (JSONBIN.IO)                 -->
