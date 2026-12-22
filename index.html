@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KP MUSIC STUDIO — Music • Audio • Production • Recording</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
@@ -62,6 +63,7 @@
     ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
   </style>
 </head>
+  
 <body class="min-h-screen flex flex-col bg-obsidian text-gray-100 antialiased selection:bg-champagne selection:text-obsidian">
 
   <!-- TOP NAVIGATION BAR -->
@@ -956,6 +958,13 @@
   <!-- ===================================================================== -->
   <script>
     const STORAGE_KEY = 'kp_music_studio_state_v1';
+    const SUPABASE_URL = 'https://fkmgojkylazvjdufcqkc.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_k5SHltuQzIQ9S07_b9M8ng_DvOBEBPW';
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
 
     const CURRENCY_RATES = {
       IDR: { symbol: 'Rp', rate: 1, decimals: 0 },
@@ -2186,24 +2195,40 @@
       document.getElementById('adminLoginModal').classList.add('hidden');
     }
 
-    function verifyAdminLogin(e) {
-      e.preventDefault();
-      const emailIn = document.getElementById('adminLoginEmailInput').value.trim().toLowerCase();
-      const passIn = document.getElementById('adminLoginPassInput').value.trim();
+async function verifyAdminLogin(e) {
+  e.preventDefault();
 
-      const validEmail = (state.settings.adminEmail || 'amisofficial26@gmail.com').trim().toLowerCase();
-      const validPass = (state.settings.adminPasscode || 'Kholis26lp').trim();
+  const email = document.getElementById('adminLoginEmailInput').value.trim();
+  const password = document.getElementById('adminLoginPassInput').value;
 
-      if (emailIn === validEmail && passIn === validPass) {
-        isAdminUnlocked = true;
-        closeAdminLoginModal();
-        renderAdminAll();
-        navigateTo('admin');
-        showToast('Selamat datang di Portal Admin!');
-      } else {
-        showToast('Email atau Password Admin salah.');
-      }
-    }
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showToast('Email atau password salah.');
+    return;
+  }
+
+  const { data: profile, error: profileError } = await supabaseClient
+    .from('profiles')
+    .select('is_admin')
+    .eq('id', data.user.id)
+    .single();
+
+  if (profileError || !profile?.is_admin) {
+    await supabaseClient.auth.signOut();
+    showToast('Akun tidak memiliki akses admin.');
+    return;
+  }
+
+  isAdminUnlocked = true;
+  closeAdminLoginModal();
+  renderAdminAll();
+  navigateTo('admin');
+  showToast('Selamat datang di Portal Admin!');
+}
 
     function renderAdminOrdersAndBookings() {
       const ordersEl = document.getElementById('adminOrdersList');
