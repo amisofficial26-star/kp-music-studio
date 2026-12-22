@@ -1,12 +1,23 @@
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
 
 const PRODUCT_FIELDS = [
-  "name", "slug", "description", "category", "price",
-  "file_path", "is_active", "subtitle", "discount_percent",
-  "image_url", "youtube_preview_url", "stereo_price",
-  "stereo_download_url", "multitrack_price",
+  "name",
+  "slug",
+  "description",
+  "category",
+  "price",
+  "file_path",
+  "is_active",
+  "subtitle",
+  "discount_percent",
+  "image_url",
+  "youtube_preview_url",
+  "stereo_price",
+  "stereo_download_url",
+  "multitrack_price",
   "multitrack_download_url"
 ];
 
@@ -18,35 +29,45 @@ export default async function handler(req, res) {
     });
   }
 
-    const headers = {
+  const headers = {
     apikey: SUPABASE_SECRET_KEY,
     "Content-Type": "application/json"
   };
 
-  if (req.method === "GET") {
-  const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/products?select=*&is_active=eq.true&order=created_at.desc`,
-    { headers }
-  );
-
-  const products = await response.json();
-
-  return res.status(response.ok ? 200 : 500).json({
-    ok: response.ok,
-    products
-  });
-}
-
-  const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
-
-  if (!token) {
-    return res.status(401).json({
-      ok: false,
-      message: "Silakan login terlebih dahulu"
-    });
-  }
-
   try {
+    // PUBLIC: mengambil produk aktif untuk katalog website
+    if (req.method === "GET") {
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/products?select=*&is_active=eq.true&order=created_at.desc`,
+        { headers }
+      );
+
+      const products = await response.json();
+
+      return res.status(response.ok ? 200 : 500).json({
+        ok: response.ok,
+        products
+      });
+    }
+
+    // Semua metode selain GET wajib login Admin
+    if (!["POST", "PATCH", "DELETE"].includes(req.method)) {
+      return res.status(405).json({
+        ok: false,
+        message: "Metode tidak diizinkan"
+      });
+    }
+
+    const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+
+    if (!token) {
+      return res.status(401).json({
+        ok: false,
+        message: "Silakan login terlebih dahulu"
+      });
+    }
+
+    // Validasi sesi Supabase Auth
     const authResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
       headers: {
         apikey: SUPABASE_ANON_KEY,
@@ -63,6 +84,7 @@ export default async function handler(req, res) {
 
     const user = await authResponse.json();
 
+    // Periksa hak Admin
     const profileResponse = await fetch(
       `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=is_admin`,
       { headers }
@@ -76,4 +98,130 @@ export default async function handler(req, res) {
         message: "Akun tidak memiliki akses admin"
       });
     }
-   
+
+    // TAMBAH PRODUK
+    if (req.method === "POST") {
+      const payload = {};
+
+      for (const field of PRODUCT_FIELDS) {
+        if (req.body[field] !== undefined) {
+          payload[field] = req.body[field];
+        }
+      }
+
+      if (!payload.name) {
+        return res.status(400).json({
+          ok: false,
+          message: "Nama produk wajib diisi"
+        });
+      }
+
+      if (!payload.slug) {
+        payload.slug = payload.name
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "");
+      }
+
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/products`,
+        {
+          method: "POST",
+          headers: {
+            ...headers,
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify(payload)
+        }
+      );
+
+      const result = await response.json();
+
+      return res.status(response.ok ? 201 : 500).json({
+        ok: response.ok,
+        product: result
+      });
+    }
+
+    // EDIT PRODUK
+    if (req.method === "PATCH") {
+      const { id } = req.body || {};
+
+      if (!id) {
+        return res.status(400).json({
+          ok: false,
+          message: "ID produk wajib diisi"
+        });
+      }
+
+      const payload = {};
+
+      for (const field of PRODUCT_FIELDS) {
+        if (req.body[field] !== undefined) {
+          payload[field] = req.body[field];
+        }
+      }
+
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(id)}`,
+        {
+          method: "PATCH",
+          headers: {
+            ...headers,
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify(payload)
+        }
+      );
+
+      const result = await response.json();
+
+      return res.status(response.ok ? 200 : 500).json({
+        ok: response.ok,
+        product: result
+      });
+    }
+
+    // HAPUS PRODUK (SOFT DELETE)
+    if (req.method === "DELETE") {
+      const { id } = req.body || {};
+
+      if (!id) {
+        return res.status(400).json({
+          ok: false,
+          message: "ID produk wajib diisi"
+        });
+      }
+
+      const response = await fetch(
+        `${SUPABASE_URL}/rest/v1/products?id=eq.${encodeURIComponent(id)}`,
+        {
+          method: "PATCH",
+          headers: {
+            ...headers,
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            is_active: false
+          })
+        }
+      );
+
+      const result = await response.json();
+
+      return res.status(response.ok ? 200 : 500).json({
+        ok: response.ok,
+        product: result
+      });
+    }
+
+  } catch (error) {
+    console.error("Admin Products API Error:", error);
+
+    return res.status(500).json({
+      ok: false,
+      message: "Terjadi kesalahan pada server"
+    });
+  }
+}
