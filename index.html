@@ -1799,47 +1799,90 @@ async function fetchAdminProducts() {
       }
     }
 
-    function submitDigitalOrder(e) {
-      e.preventDefault();
-      if (!cart.length) {
-        showToast('Keranjang belanja masih kosong.');
-        return;
-      }
-      const buyerName = document.getElementById('checkoutBuyerName').value.trim();
-      const buyerWa = document.getElementById('checkoutBuyerWa').value.trim();
-      const method = document.getElementById('checkoutPaymentMethod').value;
-      const total = cart.reduce((sum, item) => sum + item.price, 0);
-      const orderCode = 'ORD-' + Math.floor(100 + Math.random() * 900);
-      const purchasedItems = [...cart];
+   
+async function submitDigitalOrder(e) {
+  e.preventDefault();
 
-      const newOrder = {
-        code: orderCode,
+  if (!cart.length) {
+    showToast('Keranjang belanja masih kosong.');
+    return;
+  }
+
+  const buyerName = document.getElementById('checkoutBuyerName').value.trim();
+  const buyerWa = document.getElementById('checkoutBuyerWa').value.trim();
+  const method = document.getElementById('checkoutPaymentMethod').value;
+  const purchasedItems = [...cart];
+
+  if (!buyerName || !buyerWa || !method) {
+    showToast('Lengkapi data pesanan terlebih dahulu.');
+    return;
+  }
+
+  showToast('Memproses pesanan dan mengirim notifikasi...');
+
+  try {
+    const response = await fetch('/api/send-order-notification', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
         buyerName,
         buyerWa,
         method,
-        total,
-        status: 'Menunggu Verifikasi Admin',
-        approved: false,
-        items: purchasedItems,
-        createdAt: new Date().toLocaleString('id-ID')
-      };
+        items: purchasedItems.map(item => ({
+          productId: item.productId,
+          variantName: item.variantName
+        }))
+      })
+    });
 
-      state.orders.unshift(newOrder);
+    const result = await response.json();
 
-      cart = [];
-      updateCartBadge();
-      saveStudioState();
-      closeCartModal();
-      updateAdminAlertBadge();
-
-      document.getElementById('portalCodeInput').value = orderCode;
-      navigateTo('portal');
-      lookupClientCode();
-
-      // Kirim notifikasi langsung ke WhatsApp Admin & buka notifikasi Email jika diperlukan
-      notifyAdminNewOrder(newOrder, 'whatsapp');
-      showToast('Pesanan dicatat (' + orderCode + ')! Notifikasi langsung dikirim ke Admin.');
+    if (!response.ok || !result.ok) {
+      throw new Error(result.message || 'Pesanan gagal diproses.');
     }
+
+    const orderCode = result.orderCode;
+    const total = result.total;
+
+    const newOrder = {
+      code: orderCode,
+      buyerName,
+      buyerWa,
+      method,
+      total,
+      status: 'Menunggu Verifikasi Admin',
+      approved: false,
+      items: purchasedItems,
+      createdAt: new Date().toLocaleString('id-ID')
+    };
+
+    state.orders.unshift(newOrder);
+
+    cart = [];
+    updateCartBadge();
+    saveStudioState();
+    closeCartModal();
+    updateAdminAlertBadge();
+
+    document.getElementById('portalCodeInput').value = orderCode;
+    navigateTo('portal');
+    lookupClientCode();
+
+    notifyAdminNewOrder(newOrder, 'whatsapp');
+
+    if (result.emailSent) {
+      showToast('Pesanan ' + orderCode + ' berhasil dicatat. Email Admin terkirim!');
+    } else {
+      showToast('Pesanan ' + orderCode + ' tercatat, tetapi email Admin belum terkirim.');
+    }
+
+  } catch (error) {
+    console.error('Checkout error:', error);
+    showToast(error.message || 'Pesanan gagal diproses. Silakan coba lagi.');
+  }
+}
 
     function buildAdminOrderNotificationMessage(order) {
       const brand = state.settings.brandName || 'KP MUSIC STUDIO';
@@ -2350,6 +2393,7 @@ async function verifyAdminLogin(e) {
     }
 
     
+
 async function toggleOrderApproval(idx) {
   const order = state.orders[idx];
   if (!order) return;
@@ -2365,42 +2409,13 @@ async function toggleOrderApproval(idx) {
   renderAdminOrdersAndBookings();
   updateAdminAlertBadge();
 
-  if (!isApproving) {
-    showToast('Verifikasi pesanan dibatalkan.');
-    return;
-  }
-
-  showToast('Memproses verifikasi dan mengirim email...');
-
-  try {
-    const { data, error } = await supabaseClient.auth.getSession();
-
-    if (error || !data?.session?.access_token) {
-      throw new Error('Sesi Admin tidak ditemukan. Silakan login ulang.');
-    }
-
-    const response = await fetch('/api/send-order-notification', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${data.session.access_token}`
-      },
-      body: JSON.stringify(order)
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-      throw new Error(result.message || 'Email gagal dikirim.');
-    }
-
-    showToast('Pesanan terverifikasi! Email notifikasi berhasil dikirim.');
-
-  } catch (error) {
-    console.error('Notifikasi email gagal:', error);
-    showToast('Pesanan terverifikasi, tetapi email gagal: ' + error.message);
-  }
+  showToast(
+    isApproving
+      ? 'Pesanan berhasil diverifikasi!'
+      : 'Verifikasi pesanan dibatalkan.'
+  );
 }
+
 
 
     function updateBookingStatus(idx, status) {
@@ -2545,19 +2560,11 @@ async function toggleOrderApproval(idx) {
       renderAdminQrisPreview();
     }
 
-    function getJsonBinConfig() {
-      try {
-        const raw = localStorage.getItem('senavora_jsonbin_config_v1');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed.binId && parsed.apiKey) return parsed;
-        }
-      } catch (e) {}
-      return {
-        binId: state.settings.jsonBinId || '6b1f2b0275de94618d5854b1',
-        apiKey: state.settings.jsonBinKey || '$2a$10$Wn7mrDy029EyZS9sbePAI.8Q8Bf65uaZYcJIPt40mUweKtTnHDQZO'
-      };
-    }
+   function getJsonBinConfig() {
+  return {
+    binId: state.settings.jsonBinId || '6b1f2b0275de94618d5854b1'
+  };
+}
 
     function clearCustomCloudConfig() {
       localStorage.removeItem('senavora_jsonbin_config_v1');
@@ -2722,58 +2729,78 @@ window.addEventListener('DOMContentLoaded', async () => {
     (function initKpMusicJsonBinCloud() {
       const badge = document.getElementById('cloudSyncBadge');
 
-      async function pullFromJsonBin() {
-        const cfg = getJsonBinConfig();
-        if (!cfg.binId || !cfg.apiKey) {
-          if (badge) badge.textContent = '☁️ Cloud Sync: Isi Bin ID & Key JSONBin di Tab Settings';
-          return;
-        }
-        try {
-          const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}/latest`, {
-            method: 'GET',
-            headers: {
-              'X-Master-Key': cfg.apiKey,
-              'X-Access-Key': cfg.apiKey
-            }
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const json = await res.json();
-          if (json && json.record && json.record.products && typeof window.applyRemoteStudioState === 'function') {
-            window.applyRemoteStudioState(json.record);
-            if (badge) badge.textContent = '☁️ JSONBin Live (Tersinkron)';
-          }
-        } catch (err) {
-          console.warn('JSONBin pull notice:', err);
-          if (badge) badge.textContent = '☁️ JSONBin: Siap Push Data';
-        }
-      }
+     
+async function pullFromJsonBin() {
+  const cfg = getJsonBinConfig();
 
-      window.cloudSyncPushFn = async function (latestState, showManualToast) {
-        const cfg = getJsonBinConfig();
-        if (!cfg.binId || !cfg.apiKey) {
-          if (showManualToast) showToast('Masukkan Bin ID & Master Key JSONBin di Tab Settings dulu.');
-          return;
-        }
-        try {
-          if (badge) badge.textContent = '☁️ Menyimpan ke JSONBin...';
-          const res = await fetch(`https://api.jsonbin.io/v3/b/${cfg.binId}`, {
-            method: 'PUT',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-Master-Key': cfg.apiKey,
-              'X-Access-Key': cfg.apiKey
-            },
-            body: JSON.stringify(latestState)
-          });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          if (badge) badge.textContent = '☁️ JSONBin Live (Semua Device)';
-          if (showManualToast) showToast('Berhasil disinkronkan ke JSONBin.io!');
-        } catch (err) {
-          console.warn('JSONBin push error:', err);
-          if (badge) badge.textContent = '⚠️ Gagal Sinkron JSONBin';
-          if (showManualToast) showToast('Gagal kirim ke JSONBin. Periksa Bin ID & Key.');
-        }
-      };
+  if (!cfg.binId) {
+    if (badge) badge.textContent = '☁️ Bin ID belum tersedia';
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/jsonbin-sync', {
+      method: 'GET'
+    });
+
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+
+    const json = await res.json();
+
+    if (
+      json &&
+      json.record &&
+      json.record.products &&
+      typeof window.applyRemoteStudioState === 'function'
+    ) {
+      window.applyRemoteStudioState(json.record);
+
+      if (badge) badge.textContent = '☁️ JSONBin Live (Tersinkron)';
+    }
+  } catch (err) {
+    console.warn('JSONBin pull error:', err);
+    if (badge) badge.textContent = '⚠️ Gagal Mengambil Data JSONBin';
+  }
+}
+
+
+window.cloudSyncPushFn = async function (latestState, showManualToast) {
+  try {
+    if (badge) badge.textContent = '☁️ Menyimpan ke JSONBin...';
+
+    const { data: { session }, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error || !session) {
+      throw new Error('Admin belum login atau sesi telah berakhir');
+    }
+
+    const res = await fetch('/api/jsonbin-sync', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify(latestState)
+    });
+
+    if (!res.ok) {
+      const result = await res.json().catch(() => ({}));
+      throw new Error(result.message || 'HTTP ' + res.status);
+    }
+
+    if (badge) badge.textContent = '☁️ JSONBin Live (Semua Device)';
+    if (showManualToast) showToast('Berhasil disinkronkan ke JSONBin.io!');
+
+  } catch (err) {
+    console.warn('JSONBin push error:', err);
+
+    if (badge) badge.textContent = '⚠️ Gagal Sinkron JSONBin';
+    if (showManualToast) showToast('Gagal sinkronisasi: ' + err.message);
+  }
+};
+
+
 
       window.addEventListener('DOMContentLoaded', () => {
         pullFromJsonBin();
