@@ -85,19 +85,27 @@ export default async function handler(req, res) {
     const user = await authResponse.json();
 
     // Periksa hak Admin
-    const profileResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=is_admin`,
-      { headers }
-    );
-
-    const profiles = await profileResponse.json();
-
-    if (!profileResponse.ok || !profiles[0]?.is_admin) {
-      return res.status(403).json({
-        ok: false,
-        message: "Akun tidak memiliki akses admin"
-      });
+    
+const profileResponse = await fetch(
+  `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=is_admin`,
+  {
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json"
     }
+  }
+);
+
+const profiles = await profileResponse.json();
+
+if (!profileResponse.ok || !profiles[0]?.is_admin) {
+  return res.status(403).json({
+    ok: false,
+    message: "Akun tidak memiliki akses admin"
+  });
+}
+
 
     // TAMBAH PRODUK
     if (req.method === "POST") {
