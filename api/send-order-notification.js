@@ -192,10 +192,13 @@ basePrice = product.price;
     });
 
     if (!insertResponse.ok) {
-      const errorText = await insertResponse.text();
-      console.error("Supabase order error:", errorText);
-      throw new Error("Pesanan gagal disimpan ke database");
-    }
+  const errorText = await insertResponse.text();
+  console.error("Supabase order error:", errorText);
+
+  throw new Error(
+    "Supabase menolak penyimpanan: " + errorText
+  );
+}
 
     const emailItems = verifiedItems.map(item =>
       `<li>${escapeHtml(item.title)} — ${escapeHtml(item.variantName)}: Rp ${item.price.toLocaleString("id-ID")}</li>`
