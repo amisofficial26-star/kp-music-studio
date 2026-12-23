@@ -44,12 +44,12 @@ export default async function handler(req, res) {
     });
   }
 
-  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY || !RESEND_API_KEY) {
-    return res.status(500).json({
-      ok: false,
-      message: "Konfigurasi server belum lengkap"
-    });
-  }
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+  return res.status(500).json({
+    ok: false,
+    message: "Konfigurasi Supabase belum lengkap"
+  });
+}
 
   try {
     const body = req.body || {};
