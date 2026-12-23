@@ -1955,12 +1955,71 @@ async function submitDigitalOrder(e) {
     }
 
     function renderAdminAll() {
-      renderAdminProducts();
-      renderAdminOrdersAndBookings();
-      renderAdminPackages();
-      renderAdminVideos();
-      renderAdminSettings();
+  renderAdminProducts();
+  renderAdminOrdersAndBookings();
+  renderAdminPackages();
+  renderAdminVideos();
+  renderAdminSettings();
+  fetchAdminOrders();
+}
+    
+async function fetchAdminOrders() {
+  const ordersEl = document.getElementById('adminOrdersList');
+
+  try {
+    const { data: { session }, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError || !session) {
+      throw new Error('Sesi Admin berakhir. Silakan login kembali.');
     }
+
+    if (ordersEl) {
+      ordersEl.innerHTML =
+        '<p class="text-xs text-gray-400">Memuat pesanan dari database...</p>';
+    }
+
+    const response = await fetch('/api/admin-orders', {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`
+      }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.message || 'Gagal mengambil pesanan.');
+    }
+
+    state.orders = (result.orders || []).map(order => ({
+      id: order.id,
+      orderNumber: order.order_number,
+      code: order.order_number,
+      buyerName: order.customer_name || '',
+      buyerWa: order.customer_whatsapp || '',
+      total: Number(order.amount || 0),
+      method: order.payment_reference || '',
+      status: order.payment_status || '',
+      approved: order.payment_status === 'Lunas & Terverifikasi',
+      items: Array.isArray(order.order_items)
+        ? order.order_items
+        : [],
+      createdAt: order.created_at
+    }));
+
+    renderAdminOrdersAndBookings();
+
+  } catch (error) {
+    console.error('Gagal memuat pesanan:', error);
+
+    if (ordersEl) {
+      ordersEl.innerHTML =
+        `<p class="text-sm text-red-300">${error.message}</p>`;
+    }
+  }
+}
+
 
     function updateAdminProductImagePreview(url) {
       const box = document.getElementById('adminProdImagePreviewBox');
@@ -2383,27 +2442,59 @@ async function verifyAdminLogin(e) {
 
     
 
+
 async function toggleOrderApproval(idx) {
   const order = state.orders[idx];
   if (!order) return;
 
-  const isApproving = !order.approved;
+  if (order.approved) {
+    showToast('Pesanan ini sudah terverifikasi.');
+    return;
+  }
 
-  order.approved = isApproving;
-  order.status = isApproving
-    ? 'Lunas & Terverifikasi'
-    : 'Menunggu Verifikasi Admin';
-
-  saveStudioState();
-  renderAdminOrdersAndBookings();
-  updateAdminAlertBadge();
-
-  showToast(
-    isApproving
-      ? 'Pesanan berhasil diverifikasi!'
-      : 'Verifikasi pesanan dibatalkan.'
+  const confirmed = confirm(
+    `Pastikan pembayaran QRIS/DANA sebesar ${formatPrice(order.total)} benar-benar sudah masuk. Verifikasi pesanan ${order.code}?`
   );
+
+  if (!confirmed) return;
+
+  try {
+    const { data: { session }, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error || !session) {
+      throw new Error('Sesi Admin berakhir. Silakan login kembali.');
+    }
+
+    const response = await fetch('/api/admin-orders', {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify({
+        order_number: order.orderNumber,
+        payment_status: 'Lunas & Terverifikasi'
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.message || 'Verifikasi pembayaran gagal.');
+    }
+
+    await fetchAdminOrders();
+    updateAdminAlertBadge();
+
+    showToast('Pembayaran berhasil diverifikasi di database.');
+
+  } catch (error) {
+    console.error('Verifikasi pembayaran:', error);
+    showToast(error.message || 'Gagal memverifikasi pembayaran.');
+  }
 }
+
 
 
 
