@@ -2279,77 +2279,215 @@ async function saveAdminProduct(e) {
       showToast('Booking berhasil dikirim! Kode Booking: ' + bookingCode);
     }
 
-    function lookupClientCode() {
-      const code = (document.getElementById('portalCodeInput')?.value || '').trim().toUpperCase();
-      const resultEl = document.getElementById('portalLookupResult');
-      if (!resultEl) return;
-      if (!code) {
-        resultEl.innerHTML = '<p class="text-xs text-amber-300">Silakan masukkan kode pesanan atau kode booking terlebih dahulu.</p>';
-        return;
+    
+async function lookupClientCode() {
+  const code = (
+    document.getElementById('portalCodeInput')?.value || ''
+  ).trim().toUpperCase();
+
+  const resultEl = document.getElementById('portalLookupResult');
+  if (!resultEl) return;
+
+  if (!code) {
+    resultEl.innerHTML =
+      '<p class="text-xs text-amber-300">Silakan masukkan kode pesanan atau kode booking terlebih dahulu.</p>';
+    return;
+  }
+
+  if (code.startsWith('ORD-')) {
+    resultEl.innerHTML =
+      '<p class="text-xs text-gray-400">Memeriksa pesanan dari database...</p>';
+
+    try {
+      const response = await fetch(
+        `/api/client-order?code=${encodeURIComponent(code)}`
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.ok || !result.order) {
+        throw new Error(
+          result.message || 'Pesanan tidak ditemukan.'
+        );
       }
 
-      const order = state.orders.find(o => o.code === code);
-      if (order) {
-        const linksHtml = order.approved
-          ? order.items.map(it => `
-              <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-white">${it.title} (${it.variantName})</span>
-                <a href="${it.driveUrl}" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-obsidian text-xs font-extrabold">Buka Google Drive →</a>
+      const order = result.order;
+      saveClientOrderCode(order.code);
+
+      const linksHtml = (order.items || []).map(item => {
+        if (order.approved && item.driveUrl) {
+          return `
+            <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-white">${item.title}</p>
+                <p class="text-[11px] text-gray-300">${item.variantName}</p>
               </div>
-            `).join('')
-          : `<p class="text-xs text-amber-300">Pembayaran sedang diverifikasi Admin. Klik tombol notifikasi WhatsApp atau Email di bawah agar Admin segera memproses pesanan Anda.</p>`;
+              <a
+                href="${item.driveUrl}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3 py-1.5 rounded-lg bg-emerald-400 text-obsidian text-xs font-extrabold whitespace-nowrap"
+              >Buka Google Drive →</a>
+            </div>
+          `;
+        }
 
-        resultEl.innerHTML = `
-          <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
-            <div class="flex items-center justify-between">
-              <span class="font-display font-extrabold text-base text-white">${order.code} — ${order.buyerName}</span>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${order.approved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
-                ${order.approved ? 'Terverifikasi • Akses Terbuka' : order.status}
-              </span>
-            </div>
-            <p class="text-xs text-gray-400">Total: ${formatPrice(order.total)} • Metode: ${order.method}</p>
-            <div class="space-y-2 pt-2">${linksHtml}</div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" onclick="notifyAdminByCode('${order.code}', 'whatsapp')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">
-                📲 Kirim Notif &amp; Bukti ke WA Admin
-              </button>
-              <button type="button" onclick="notifyAdminByCode('${order.code}', 'email')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">
-                ✉️ Kirim Notif ke Email Admin
-              </button>
-            </div>
+        return `
+          <div class="p-3 rounded-xl bg-white/5 border border-white/10">
+            <p class="text-xs font-bold text-white">${item.title}</p>
+            <p class="text-[11px] text-gray-400">${item.variantName}</p>
+            ${
+              order.approved
+                ? '<p class="text-[11px] text-amber-300 mt-1">Link file belum tersedia. Hubungi Admin.</p>'
+                : ''
+            }
           </div>
         `;
-        return;
-      }
+      }).join('');
 
-      const booking = state.bookings.find(b => b.code === code);
-      if (booking) {
-        resultEl.innerHTML = `
-          <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
-            <div class="flex items-center justify-between">
-              <span class="font-display font-extrabold text-base text-white">${booking.code} — ${booking.clientName}</span>
-              <span class="px-2.5 py-1 rounded-full bg-champagne/20 text-champagne text-[11px] font-bold">${booking.status}</span>
-            </div>
-            <p class="text-xs text-gray-300">${booking.packageName} (${booking.formation}, ${booking.songs} lagu)</p>
-            <p class="text-xs text-gray-400">Jadwal: ${booking.date} pukul ${booking.time} • Genre: ${booking.genre}</p>
-            ${booking.rawDriveUrl
-              ? `<a href="${booking.rawDriveUrl}" target="_blank" class="inline-block px-4 py-2 rounded-xl bg-emerald-400 text-obsidian text-xs font-extrabold">Download Hasil Raw Google Drive →</a>`
-              : `<p class="text-xs text-gray-400">Link Google Drive hasil raw akan muncul di sini setelah sesi selesai.</p>`}
-            <div class="flex flex-wrap gap-2 pt-1">
-              <button type="button" onclick="notifyAdminByCode('${booking.code}', 'whatsapp')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">
-                📲 Kirim Notif Booking ke WA Admin
-              </button>
-              <button type="button" onclick="notifyAdminByCode('${booking.code}', 'email')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">
-                ✉️ Kirim Notif ke Email Admin
-              </button>
-            </div>
+      resultEl.innerHTML = `
+        <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-display font-extrabold text-base text-white">
+              ${order.code} — ${order.buyerName}
+            </span>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
+              order.approved
+                ? 'bg-emerald-500/20 text-emerald-300'
+                : 'bg-amber-500/20 text-amber-300'
+            }">
+              ${order.status}
+            </span>
           </div>
-        `;
-        return;
-      }
 
-      resultEl.innerHTML = '<p class="text-xs text-red-300">Kode tidak ditemukan. Periksa kembali penulisan kode Anda.</p>';
+          <p class="text-xs text-gray-400">
+            Total: ${formatPrice(order.total)} • Metode: ${order.method}
+          </p>
+
+          <div class="space-y-2 pt-2">
+            ${linksHtml || '<p class="text-xs text-gray-400">Rincian produk tidak tersedia.</p>'}
+          </div>
+
+          ${
+            order.approved
+              ? '<p class="text-xs text-emerald-300">Pembayaran sudah diverifikasi. Akses produk tersedia di atas.</p>'
+              : '<p class="text-xs text-amber-300">Pembayaran masih menunggu verifikasi Admin. Silakan periksa kembali nanti.</p>'
+          }
+        </div>
+      `;
+
+      return;
+
+    } catch (error) {
+      console.error('Client Portal lookup:', error);
+      resultEl.innerHTML = `
+        <p class="text-sm text-red-300">
+          ${error.message || 'Gagal memeriksa pesanan.'}
+        </p>
+      `;
+      return;
     }
+  }
+
+  const booking = state.bookings.find(b => b.code === code);
+
+  if (booking) {
+    resultEl.innerHTML = `
+      <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
+        <div class="flex items-center justify-between">
+          <span class="font-display font-extrabold text-base text-white">${booking.code} — ${booking.clientName}</span>
+          <span class="px-2.5 py-1 rounded-full bg-champagne/20 text-champagne text-[11px] font-bold">${booking.status}</span>
+        </div>
+        <p class="text-xs text-gray-300">${booking.packageName} (${booking.formation}, ${booking.songs} lagu)</p>
+        <p class="text-xs text-gray-400">Jadwal: ${booking.date} pukul ${booking.time} • Genre: ${booking.genre}</p>
+        ${
+          booking.rawDriveUrl
+            ? `<a href="${booking.rawDriveUrl}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-emerald-400 text-obsidian text-xs font-extrabold">Download Hasil Raw Google Drive →</a>`
+            : '<p class="text-xs text-gray-400">Link Google Drive hasil raw akan muncul di sini setelah sesi selesai.</p>'
+        }
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="notifyAdminByCode('${booking.code}', 'whatsapp')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">
+            📲 Kirim Notif Booking ke WA Admin
+          </button>
+          <button type="button" onclick="notifyAdminByCode('${booking.code}', 'email')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">
+            ✉️ Kirim Notif ke Email Admin
+          </button>
+        </div>
+      </div>
+    `;
+    return;
+  }
+
+  resultEl.innerHTML =
+    '<p class="text-xs text-red-300">Kode tidak ditemukan. Periksa kembali penulisan kode Anda.</p>';
+}
+    function saveClientOrderCode(code) {
+  if (!/^ORD-[A-Z0-9]{6,30}$/.test(code)) return;
+
+  const key = 'kp_music_studio_client_orders_v1';
+  let saved = [];
+
+  try {
+    saved = JSON.parse(localStorage.getItem(key) || '[]');
+  } catch (error) {
+    saved = [];
+  }
+
+  if (!Array.isArray(saved)) saved = [];
+
+  if (!saved.includes(code)) {
+    saved.unshift(code);
+  }
+
+  localStorage.setItem(key, JSON.stringify(saved.slice(0, 50)));
+}
+
+function renderSavedClientOrderCodes() {
+  const resultEl = document.getElementById('portalLookupResult');
+  if (!resultEl) return;
+
+  let saved = [];
+
+  try {
+    saved = JSON.parse(
+      localStorage.getItem('kp_music_studio_client_orders_v1') || '[]'
+    );
+  } catch (error) {
+    saved = [];
+  }
+
+  if (!Array.isArray(saved) || saved.length === 0) return;
+
+  resultEl.innerHTML = `
+    <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
+      <p class="text-sm font-bold text-white">Riwayat Kode Pesanan</p>
+      <p class="text-xs text-gray-400">Pilih kode untuk memeriksa status dan akses produk.</p>
+      <div class="space-y-2">
+        ${saved.map(code => `
+          <button
+            type="button"
+            data-order-code="${code}"
+            class="w-full text-left p-3 rounded-xl bg-white/5 border border-white/10 text-champagne text-xs font-bold hover:bg-white/10"
+          >${code} <span class="float-right">Periksa →</span></button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  resultEl.querySelectorAll('[data-order-code]').forEach(button => {
+    button.addEventListener('click', () => {
+      document.getElementById('portalCodeInput').value =
+        button.dataset.orderCode;
+      lookupClientCode();
+    });
+  });
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', renderSavedClientOrderCodes);
+} else {
+  renderSavedClientOrderCodes();
+}
 
     function openAdminGate() {
       if (isAdminUnlocked) {
