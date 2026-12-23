@@ -154,10 +154,11 @@ basePrice = product.price;
       calculatedTotal += finalPrice;
 
       verifiedItems.push({
-        title: product.name,
-        variantName,
-        price: finalPrice
-      });
+  productId: product.id,
+  title: product.name,
+  variantName,
+  price: finalPrice
+});
     }
 
     if (calculatedTotal <= 0) {
@@ -178,15 +179,16 @@ basePrice = product.price;
         Prefer: "return=representation"
       },
       body: JSON.stringify({
-        order_number: orderNumber,
-        customer_name: buyerName,
-        customer_email: null,
-        customer_whatsapp: buyerWa,
-        product_name: productSummary,
-        amount: calculatedTotal,
-        payment_status: "Menunggu Verifikasi Admin",
-        payment_reference: method
-      })
+  order_number: orderNumber,
+  customer_name: buyerName,
+  customer_email: null,
+  customer_whatsapp: buyerWa,
+  product_name: productSummary,
+  order_items: verifiedItems,
+  amount: calculatedTotal,
+  payment_status: "Menunggu Verifikasi Admin",
+  payment_reference: method
+})
     });
 
     if (!insertResponse.ok) {
