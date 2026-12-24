@@ -54,7 +54,9 @@ export default async function handler(req, res) {
         time: booking.time || "",
         total: Number(booking.total || 0),
         status: booking.status || "Menunggu Konfirmasi DP",
-        rawDriveUrl: booking.rawDriveUrl || ""
+        rawDriveUrl: booking.status === "Hasil Raw Tersedia"
+          ? (booking.rawDriveUrl || "")
+          : ""
       }
     });
   } catch (error) {
