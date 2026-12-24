@@ -21,6 +21,39 @@ export default async function handler(req, res) {
   }
 
   try {
+    // Backup dapat berisi data pelanggan; GET dan PUT hanya untuk Admin.
+    if (req.method === "GET") {
+      const token = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+      if (!token) {
+        return res.status(401).json({ ok: false, message: "Silakan login terlebih dahulu" });
+      }
+
+      const authResponse = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${token}`
+        }
+      });
+      if (!authResponse.ok) {
+        return res.status(401).json({ ok: false, message: "Sesi login tidak valid" });
+      }
+
+      const user = await authResponse.json();
+      const profileResponse = await fetch(
+        `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(user.id)}&select=is_admin`,
+        {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+      const profiles = profileResponse.ok ? await profileResponse.json() : [];
+      if (!profileResponse.ok || !profiles[0]?.is_admin) {
+        return res.status(403).json({ ok: false, message: "Akun tidak memiliki akses admin" });
+      }
+    }
+
     // PUT hanya boleh dilakukan oleh Admin
     if (req.method === "PUT") {
       const token = (req.headers.authorization || "")
