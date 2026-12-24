@@ -77,6 +77,9 @@ export default async function handler(req, res) {
       ? selectedPackage.bandPrice
       : selectedPackage.vocalPrice);
     const total = unitPrice * songs;
+    const dpPercent = Math.min(100, Math.max(0, Number(studioState.settings?.dpPercent ?? 50)));
+    const dpRequired = Math.ceil(total * dpPercent / 100);
+    const brief = body.brief && typeof body.brief === "object" ? body.brief : {};
 
     if (!Number.isFinite(unitPrice) || unitPrice <= 0 || !Number.isFinite(total)) {
       return res.status(400).json({ ok: false, message: "Harga paket booking tidak valid" });
@@ -95,8 +98,20 @@ export default async function handler(req, res) {
       time,
       notes,
       total,
+      dpPercent,
+      dpRequired,
+      dpPaid: 0,
+      balancePaid: 0,
+      brief: {
+        bpm: String(brief.bpm || "").trim().slice(0, 8),
+        key: String(brief.key || "").trim().slice(0, 30),
+        reference: String(brief.reference || "").trim().slice(0, 500),
+        notes: String(brief.notes || "").trim().slice(0, 1500)
+      },
+      revisionRequests: [],
       status: "Menunggu Konfirmasi DP",
       rawDriveUrl: "",
+      finalDriveUrl: "",
       createdAt: new Date().toISOString()
     };
 
