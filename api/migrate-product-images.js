@@ -66,7 +66,7 @@ export default async function handler(req, res) {
         if (!imageResponse.ok) throw new Error("Gagal membaca gambar produk");
         const imageRows = await imageResponse.json();
         const dataUrl = imageRows[0]?.image_url || "";
-        const match = /^data:(image\\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
+        const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(dataUrl);
         if (!match) continue;
 
         const mimeType = match[1].toLowerCase();
