@@ -2531,7 +2531,7 @@ async function lookupClientCode() {
   }
 
   let booking = null;
-  if (code.startsWith('KPM-')) {
+  if (code.startsWith('KPM-') || code.startsWith('SMW-')) {
     resultEl.innerHTML =
       '<p class="text-xs text-gray-400">Memeriksa booking dari database...</p>';
     try {
