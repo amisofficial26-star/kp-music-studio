@@ -2808,18 +2808,40 @@ async function toggleOrderApproval(idx) {
 
 
 
-    function updateBookingStatus(idx, status) {
-      state.bookings[idx].status = status;
-      saveStudioState();
-      showToast('Status booking diperbarui!');
+    async function updateBookingStatus(idx, status) {
+      const booking = state.bookings[idx];
+      if (!booking) return;
+      const previousStatus = booking.status;
+      booking.status = status;
+
+      const saved = await saveStudioState(false);
+      if (!saved) {
+        booking.status = previousStatus;
+        renderAdminOrdersAndBookings();
+        showToast('Status booking gagal disimpan ke database.');
+        return;
+      }
+      showToast('Status booking berhasil disimpan.');
     }
 
-    function updateBookingDrive(idx, url) {
-      state.bookings[idx].rawDriveUrl = url.trim();
-      if (url.trim()) state.bookings[idx].status = 'Hasil Raw Tersedia';
-      saveStudioState();
+    async function updateBookingDrive(idx, url) {
+      const booking = state.bookings[idx];
+      if (!booking) return;
+      const previousUrl = booking.rawDriveUrl || '';
+      const previousStatus = booking.status;
+      booking.rawDriveUrl = url.trim();
+      if (url.trim()) booking.status = 'Hasil Raw Tersedia';
+
+      const saved = await saveStudioState(false);
+      if (!saved) {
+        booking.rawDriveUrl = previousUrl;
+        booking.status = previousStatus;
+        renderAdminOrdersAndBookings();
+        showToast('Link Google Drive gagal disimpan ke database.');
+        return;
+      }
       renderAdminOrdersAndBookings();
-      showToast('Link Google Drive hasil raw disimpan!');
+      showToast('Link Google Drive hasil raw berhasil disimpan.');
     }
 
     function renderAdminPackages() {
