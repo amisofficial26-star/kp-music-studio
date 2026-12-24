@@ -1894,13 +1894,9 @@ async function submitDigitalOrder(e) {
       createdAt: new Date().toLocaleString('id-ID')
     };
 
-    state.orders.unshift(newOrder);
-
     cart = [];
     updateCartBadge();
-    saveStudioState();
     closeCartModal();
-    updateAdminAlertBadge();
 
     document.getElementById('portalCodeInput').value = orderCode;
     navigateTo('portal');
@@ -2356,39 +2352,53 @@ async function saveAdminProduct(e) {
       if (pctEl) pctEl.textContent = dpPct;
     }
 
-    function submitStudioBooking(e) {
+    async function submitStudioBooking(e) {
       e.preventDefault();
-      const pkgId = document.getElementById('bookPackageSelect').value;
-      const pkg = state.packages.find(p => p.id === pkgId) || state.packages[0];
-      const formation = document.getElementById('bookFormationSelect').value;
-      const songs = Math.max(1, Number(document.getElementById('bookSongCount').value || 1));
-      const unitPrice = formation === 'band' ? pkg.bandPrice : pkg.vocalPrice;
-      const total = unitPrice * songs;
-      const bookingCode = 'KPM-' + Math.floor(100 + Math.random() * 900);
 
-      state.bookings.unshift({
-        code: bookingCode,
+      const payload = {
+        packageId: document.getElementById('bookPackageSelect').value,
+        formation: document.getElementById('bookFormationSelect').value,
+        songs: Math.max(1, Number(document.getElementById('bookSongCount').value || 1)),
         clientName: document.getElementById('bookClientName').value.trim(),
         clientWa: document.getElementById('bookClientWa').value.trim(),
-        packageName: pkg.name,
-        formation: formation === 'band' ? 'Full Band' : 'Vokal & 1 Instrumen',
-        songs,
         genre: document.getElementById('bookGenre').value.trim(),
         date: document.getElementById('bookDate').value,
         time: document.getElementById('bookTime').value,
-        notes: document.getElementById('bookNotes').value.trim(),
-        total,
-        status: 'Menunggu Konfirmasi DP',
-        rawDriveUrl: ''
-      });
+        notes: document.getElementById('bookNotes').value.trim()
+      };
 
-      saveStudioState();
-      updateAdminAlertBadge();
-      document.getElementById('portalCodeInput').value = bookingCode;
-      navigateTo('portal');
-      lookupClientCode();
-      notifyAdminByCode(bookingCode, 'whatsapp');
-      showToast('Booking berhasil dikirim! Kode Booking: ' + bookingCode);
+      if (!payload.clientName || !payload.clientWa || !payload.packageId || !payload.date || !payload.time) {
+        showToast('Lengkapi nama, WhatsApp, paket, tanggal, dan jam booking.');
+        return;
+      }
+
+      showToast('Menyimpan booking ke database...');
+      try {
+        const response = await fetch('/api/create-booking', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.ok || !result.booking) {
+          throw new Error(result.message || 'Booking gagal disimpan.');
+        }
+
+        const booking = result.booking;
+        state.bookings = Array.isArray(state.bookings) ? state.bookings : [];
+        state.bookings.unshift(booking);
+        updateAdminAlertBadge();
+
+        document.getElementById('portalCodeInput').value = booking.code;
+        navigateTo('portal');
+        await lookupClientCode();
+        notifyAdminByCode(booking.code, 'whatsapp');
+        showToast('Booking berhasil disimpan! Kode Booking: ' + booking.code);
+      } catch (error) {
+        console.error('Booking submit:', error);
+        showToast(error.message || 'Booking gagal dikirim. Silakan coba kembali.');
+      }
     }
 
     
@@ -2501,7 +2511,31 @@ async function lookupClientCode() {
     }
   }
 
-  const booking = state.bookings.find(b => b.code === code);
+  let booking = null;
+  if (code.startsWith('KPM-')) {
+    resultEl.innerHTML =
+      '<p class="text-xs text-gray-400">Memeriksa booking dari database...</p>';
+    try {
+      const response = await fetch(
+        `/api/client-booking?code=${encodeURIComponent(code)}`
+      );
+      const result = await response.json();
+      if (!response.ok || !result.ok || !result.booking) {
+        throw new Error(result.message || 'Booking tidak ditemukan.');
+      }
+      booking = result.booking;
+      state.bookings = Array.isArray(state.bookings) ? state.bookings : [];
+      const existingIndex = state.bookings.findIndex(item => item.code === booking.code);
+      if (existingIndex >= 0) state.bookings[existingIndex] = booking;
+      else state.bookings.unshift(booking);
+    } catch (error) {
+      console.error('Client booking lookup:', error);
+      resultEl.innerHTML = `<p class="text-sm text-red-300">${error.message || 'Gagal memeriksa booking.'}</p>`;
+      return;
+    }
+  } else {
+    booking = state.bookings.find(b => b.code === code) || null;
+  }
 
   if (booking) {
     resultEl.innerHTML = `
