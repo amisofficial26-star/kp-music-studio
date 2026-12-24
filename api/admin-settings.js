@@ -33,9 +33,61 @@ export default async function handler(req, res) {
         });
       }
 
+      // Pulihkan satu kali dari JSONBin hanya jika tabel Supabase masih kosong.
+      let savedSettings = rows[0]?.setting_value || null;
+
+      if (!savedSettings && process.env.JSONBIN_ACCESS_KEY) {
+        const binId = process.env.JSONBIN_BIN_ID || "6b1f2b0275de94618d5854b1";
+        const backupResponse = await fetch(
+          `https://api.jsonbin.io/v3/b/${binId}/latest`,
+          { headers: { "X-Access-Key": process.env.JSONBIN_ACCESS_KEY } }
+        );
+
+        if (backupResponse.ok) {
+          const backupJson = await backupResponse.json();
+          const backupRecord = backupJson?.record;
+
+          if (backupRecord && typeof backupRecord === "object" && !Array.isArray(backupRecord)) {
+            const restored = JSON.parse(JSON.stringify(backupRecord));
+            if (restored.settings) {
+              delete restored.settings.adminPassHash;
+              delete restored.settings.adminPasscode;
+              delete restored.settings.jsonBinKey;
+              delete restored.settings.jsonBinId;
+            }
+
+            const restoreResponse = await fetch(
+              `${SUPABASE_URL}/rest/v1/studio_settings?on_conflict=setting_key`,
+              {
+                method: "POST",
+                headers: {
+                  ...dbHeaders,
+                  Prefer: "resolution=ignore-duplicates,return=representation"
+                },
+                body: JSON.stringify({
+                  setting_key: "main",
+                  setting_value: restored,
+                  updated_at: new Date().toISOString()
+                })
+              }
+            );
+
+            if (restoreResponse.ok) {
+              const restoredRows = await restoreResponse.json();
+              savedSettings = restoredRows[0]?.setting_value || restored;
+            } else {
+              console.error("JSONBin recovery save failed:", await restoreResponse.text());
+              savedSettings = restored;
+            }
+          }
+        } else {
+          console.error("JSONBin recovery read failed:", backupResponse.status);
+        }
+      }
+
       return res.status(200).json({
         ok: true,
-        settings: rows[0]?.setting_value || null
+        settings: savedSettings
       });
     }
 
