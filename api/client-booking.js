@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   }
 
   const code = String(req.query?.code || "").trim().toUpperCase();
-  if (!/^KPM-[A-Z0-9]{16,30}$/.test(code)) {
+  if (!/^(?:KPM-[A-Z0-9]{16,30}|SMW-[A-Z0-9]{3,30})$/.test(code)) {
     return res.status(400).json({ ok: false, message: "Kode booking tidak valid" });
   }
 
