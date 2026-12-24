@@ -20,6 +20,7 @@ function makeBookingCode() {
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, private");
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ ok: false, message: "Metode tidak diizinkan" });
