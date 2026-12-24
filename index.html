@@ -1981,7 +1981,7 @@ async function submitDigitalOrder(e) {
           `• Kode Booking: *${booking.code}*\n` +
           `• Klien / Band: *${booking.clientName}*\n` +
           `• No. WhatsApp: ${booking.clientWa}\n` +
-          `• Paket: ${escapeHtml(booking.packageName)} (${escapeHtml(booking.formation)}, ${Number(booking.songs || 0)} lagu)\n` +
+          `• Paket: ${booking.packageName} (${booking.formation}, ${booking.songs} lagu)\n` +
           `• Jadwal: ${booking.date} pukul ${booking.time}\n` +
           `• Genre: ${booking.genre}\n` +
           `• Estimasi Total: *${formatPrice(booking.total)}*`;
