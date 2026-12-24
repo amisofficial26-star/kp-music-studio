@@ -298,6 +298,63 @@ const supabaseClient = window.supabase.createClient(
     let isModalVideoMuted = false;
     let isAdminUnlocked = false;
 
+    // First-party analytics: anonymous visitor/session IDs; no IP address or fingerprinting.
+    const KP_ANALYTICS_VISITOR_KEY = 'kp_analytics_visitor_v1';
+    const KP_ANALYTICS_SESSION_KEY = 'kp_analytics_session_v1';
+    function kpAnalyticsId() {
+      try { return crypto.randomUUID(); } catch { return 'kp-' + Date.now().toString(36) + Math.random().toString(36).slice(2); }
+    }
+    function kpAnalyticsIdentity() {
+      let visitorId = localStorage.getItem(KP_ANALYTICS_VISITOR_KEY);
+      if (!visitorId) { visitorId = kpAnalyticsId(); localStorage.setItem(KP_ANALYTICS_VISITOR_KEY, visitorId); }
+      let session = null;
+      try { session = JSON.parse(sessionStorage.getItem(KP_ANALYTICS_SESSION_KEY) || 'null'); } catch {}
+      if (!session || !session.id || Date.now() - Number(session.lastSeen || 0) > 30 * 60 * 1000) {
+        session = { id: kpAnalyticsId(), lastSeen: Date.now() };
+      } else session.lastSeen = Date.now();
+      sessionStorage.setItem(KP_ANALYTICS_SESSION_KEY, JSON.stringify(session));
+      return { visitorId, sessionId: session.id };
+    }
+    function kpAnalyticsAttribution() {
+      const params = new URLSearchParams(location.search);
+      let source = params.get('utm_source') || '';
+      let medium = params.get('utm_medium') || '';
+      let campaign = params.get('utm_campaign') || '';
+      if (!source && document.referrer) {
+        try {
+          const host = new URL(document.referrer).hostname.replace(/^www\./, '');
+          if (host && host !== location.hostname) {
+            source = /google|bing|yahoo|duckduckgo/.test(host) ? 'search' :
+              /instagram|tiktok|facebook|youtube|twitter|x\.com/.test(host) ? host.split('.')[0] : host;
+            medium = medium || 'referral';
+          }
+        } catch {}
+      }
+      if (!source) { source = 'direct'; medium = medium || 'none'; }
+      return { source, medium, campaign };
+    }
+    function trackKpEvent(eventName, metadata = {}, identity = {}) {
+      try {
+        const ids = kpAnalyticsIdentity();
+        const attribution = kpAnalyticsAttribution();
+        const payload = {
+          visitorId: ids.visitorId, sessionId: ids.sessionId, eventName,
+          pagePath: location.pathname + location.search, pageTitle: document.title,
+          referrer: document.referrer || '', ...attribution,
+          deviceType: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'mobile' : 'desktop',
+          metadata: metadata && typeof metadata === 'object' ? metadata : {},
+          customerName: identity.customerName || '',
+          customerWhatsapp: identity.customerWhatsapp || ''
+        };
+        fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
+      } catch (error) { console.debug('Analytics skipped:', error); }
+    }
+    function trackCurrentPage() {
+      const active = document.querySelector('.page-section.active');
+      trackKpEvent('page_view', { page: active?.id?.replace('page-', '') || 'home' });
+    }
+
+
 async function fetchAdminProducts() {
   try {
     const { data: { session } } = await supabaseClient.auth.getSession();
@@ -486,6 +543,7 @@ async function saveStudioState(skipCloud = false) {
       if (pageId === 'store' && subFilter) {
         setStoreFilter(subFilter);
       }
+      if (pageId !== 'admin') trackCurrentPage();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -870,6 +928,7 @@ async function saveStudioState(skipCloud = false) {
         price: finalPrice,
         driveUrl: variant.driveUrl
       });
+      trackKpEvent('add_to_cart', { productId: selectedModalProduct.id, product: selectedModalProduct.title, variant: variant.name, price: finalPrice, cartCount: cart.length });
       updateCartBadge();
       closeProductModal();
       showToast('Ditambahkan ke keranjang!');
@@ -882,6 +941,7 @@ async function saveStudioState(skipCloud = false) {
     }
 
     function openCartModal() {
+      trackKpEvent('view_cart', { cartCount: cart.length, items: cart.map(item => ({ product: item.title, variant: item.variantName, price: item.price })) });
       renderCartItems();
       updateCheckoutPaymentBox();
       document.getElementById('cartModal').classList.remove('hidden');
@@ -1116,6 +1176,7 @@ async function submitDigitalOrder(e) {
     }
 
     function switchAdminTab(tabName) {
+      if (tabName === 'analytics') fetchWebsiteAnalytics();
       document.querySelectorAll('.admin-tab-panel').forEach(p => p.classList.add('hidden'));
       document.getElementById('adminPanel-' + tabName)?.classList.remove('hidden');
 
@@ -1131,6 +1192,7 @@ async function submitDigitalOrder(e) {
     }
 
     function renderAdminAll() {
+  fetchWebsiteAnalytics();
   fetchAdminProducts().then(() => renderAdminProducts());
   renderAdminOrdersAndBookings();
   renderAdminPackages();
@@ -1139,6 +1201,48 @@ async function submitDigitalOrder(e) {
   fetchAdminOrders();
 }
     
+
+    async function fetchWebsiteAnalytics() {
+      const kpis = document.getElementById('analyticsKpis');
+      const recent = document.getElementById('analyticsRecent');
+      if (kpis) kpis.innerHTML = '<p class="text-xs text-gray-400">Memuat statistik...</p>';
+      try {
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (!session?.access_token) throw new Error('Sesi Admin tidak ditemukan. Silakan login ulang.');
+        const response = await fetch('/api/admin-analytics', { headers: { Authorization: 'Bearer ' + session.access_token }, cache: 'no-store' });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.message || 'Gagal memuat statistik.');
+        const summary = result.summary || {};
+        const cards = [
+          ['Pengunjung unik hari ini', summary.visitors || 0],
+          ['Kunjungan halaman hari ini', summary.pageViews || 0],
+          ['Checkout dimulai', summary.checkouts || 0],
+          ['Booking terkirim', summary.bookings || 0],
+          ['Pesanan dibuat', summary.purchases || 0],
+          ['Keranjang ditinggalkan*', summary.abandonedCarts || 0],
+          ['Aktivitas hari ini', summary.events || 0],
+          ['Pengunjung 7 hari', summary.visitors7d || 0]
+        ];
+        if (kpis) kpis.innerHTML = cards.map(([label, value]) => '<div class="bg-charcoal border border-white/10 rounded-2xl p-4"><p class="text-[10px] text-gray-400">'+escapeHtml(label)+'</p><p class="font-display font-extrabold text-2xl text-champagne-light mt-1">'+Number(value).toLocaleString('id-ID')+'</p></div>').join('');
+        const renderRows = rows => rows?.length ? rows.map(row => '<div class="flex items-center justify-between gap-3 border-b border-white/10 py-2"><span class="text-xs text-gray-300">'+escapeHtml(row.label)+'</span><b class="text-xs text-white">'+Number(row.count).toLocaleString('id-ID')+'</b></div>').join('') : '<p class="text-xs text-gray-500">Belum ada data.</p>';
+        const sources = document.getElementById('analyticsSources');
+        const actions = document.getElementById('analyticsActions');
+        if (sources) sources.innerHTML = renderRows(result.sources);
+        if (actions) actions.innerHTML = renderRows(result.actions);
+        if (recent) recent.innerHTML = result.recent?.length ? result.recent.map(item => {
+          const label = ({page_view:'Melihat halaman',add_to_cart:'Menambahkan ke keranjang',view_cart:'Membuka keranjang',begin_checkout:'Memulai checkout',purchase_submitted:'Mengirim pesanan',booking_submitted:'Mengirim booking'})[item.event_name] || item.event_name;
+          const who = item.customer_name ? escapeHtml(item.customer_name)+' · '+escapeHtml(item.customer_whatsapp || '') : 'Pengunjung #'+escapeHtml(String(item.visitor_id || '').slice(0,8));
+          const detail = item.metadata?.product || item.metadata?.package || item.metadata?.page || item.metadata?.total ? ' · '+escapeHtml(item.metadata.product || item.metadata.package || item.metadata.page || ('Rp '+Number(item.metadata.total || 0).toLocaleString('id-ID'))) : '';
+          return '<div class="bg-charcoal border border-white/10 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1"><div><p class="text-xs font-bold text-white">'+who+'</p><p class="text-[11px] text-gray-400">'+escapeHtml(label)+detail+' · '+escapeHtml(item.source || 'direct')+'</p></div><time class="text-[10px] text-gray-500">'+new Date(item.created_at).toLocaleString('id-ID')+'</time></div>';
+        }).join('') : '<p class="text-xs text-gray-400">Belum ada aktivitas tercatat.</p>';
+        const updated = document.getElementById('analyticsUpdatedAt');
+        if (updated) updated.textContent = 'Diperbarui: '+new Date().toLocaleString('id-ID')+' · *Perkiraan keranjang tanpa checkout dalam sesi yang sama.';
+      } catch (error) {
+        if (kpis) kpis.innerHTML = '<p class="text-xs text-red-300">'+escapeHtml(error.message)+'</p>';
+        if (recent) recent.innerHTML = '<p class="text-xs text-red-300">'+escapeHtml(error.message)+'</p>';
+      }
+    }
+
 async function fetchAdminOrders() {
   const ordersEl = document.getElementById('adminOrdersList');
 
@@ -1553,6 +1657,7 @@ async function saveAdminProduct(e) {
         }
 
         const booking = result.booking;
+        trackKpEvent('booking_submitted', { bookingCode: booking.code, package: booking.packageName, total: booking.total, serviceMode: booking.serviceMode, songs: booking.songs, date: booking.date }, { customerName: booking.clientName, customerWhatsapp: booking.clientWa });
         state.bookings = Array.isArray(state.bookings) ? state.bookings : [];
         state.bookings.unshift(booking);
         updateAdminAlertBadge();
