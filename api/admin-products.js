@@ -85,7 +85,7 @@ export default async function handler(req, res) {
             // Gambar lama berbentuk Base64 membuat respons sangat besar.
             // Gambar baru harus berupa URL Supabase Storage.
             image_url: typeof product.image_url === "string" &&
-              /^data:image\\//i.test(product.image_url)
+              /^data:image\//i.test(product.image_url)
                 ? null
                 : product.image_url
           }))
