@@ -3057,14 +3057,24 @@ window.applyRemoteStudioState = function (remoteData) {
 
   // Produk dan pesanan tetap dikelola melalui tabel/API masing-masing.
   const currentProducts = state.products;
-  const currentOrders = state.orders;
+  const currentOrders = Array.isArray(migratedRemote.orders)
+    ? migratedRemote.orders
+    : state.orders;
+  const currentBookings = Array.isArray(migratedRemote.bookings)
+    ? migratedRemote.bookings
+    : state.bookings;
+  const currentProductOrders = Array.isArray(migratedRemote.productOrders)
+    ? migratedRemote.productOrders
+    : state.productOrders;
 
   state = {
     ...state,
     ...migratedRemote,
     settings: mergedSettings,
     products: currentProducts,
-    orders: currentOrders
+    orders: currentOrders,
+    bookings: currentBookings,
+    ...(currentProductOrders ? { productOrders: currentProductOrders } : {})
   };
 
   saveStudioState(true);
@@ -3075,9 +3085,15 @@ window.addEventListener('DOMContentLoaded', async () => {
   const badge = document.getElementById('cloudSyncBadge');
 
   try {
+    const { data: { session: adminSession } } =
+      await supabaseClient.auth.getSession();
+
     const response = await fetch('/api/admin-settings', {
       method: 'GET',
-      cache: 'no-store'
+      cache: 'no-store',
+      headers: adminSession?.access_token
+        ? { 'Authorization': `Bearer ${adminSession.access_token}` }
+        : {}
     });
 
     const result = await response.json();
