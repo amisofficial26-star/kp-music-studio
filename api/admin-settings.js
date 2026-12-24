@@ -143,8 +143,8 @@ export default async function handler(req, res) {
             );
             if (storageResponse.ok) {
               const assets = await storageResponse.json();
-              const logo = assets.find(item => /(^|\\/)logo-/i.test(item.name || ""));
-              const qris = assets.find(item => /(^|\\/)qris-/i.test(item.name || ""));
+              const logo = assets.find(item => /(^|\/)logo-/i.test(item.name || ""));
+              const qris = assets.find(item => /(^|\/)qris-/i.test(item.name || ""));
               const assetPath = item => {
                 const name = String(item?.name || "");
                 return name.startsWith("studio/") ? name : `studio/${name}`;
