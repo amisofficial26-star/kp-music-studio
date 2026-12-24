@@ -83,15 +83,24 @@ export default async function handler(req, res) {
       } else {
         res.setHeader("Cache-Control", "no-store, private");
       }
-      const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/products?select=${select}${activeFilter}&order=created_at.desc`,
-        { headers }
-      );
-
+      const productUrl = `${SUPABASE_URL}/rest/v1/products?select=${select}${activeFilter}&order=created_at.desc`;
+      const imageUrl = `${SUPABASE_URL}/rest/v1/products?select=id,image_url${activeFilter}&image_url=like.https%3A%2F%2F%25`;
+      const requests = [fetch(productUrl, { headers })];
+      // Ambil hanya URL gambar yang sudah di-hosting; jangan kirim Base64 lama ke browser.
+      if (!isAdmin) requests.push(fetch(imageUrl, { headers }));
+      const responses = await Promise.all(requests);
+      const response = responses[0];
       const products = await response.json();
-      const safeProducts = response.ok && Array.isArray(products)
-        ? products
-        : [];
+      let safeProducts = response.ok && Array.isArray(products) ? products : [];
+
+      if (!isAdmin && response.ok && responses[1]?.ok) {
+        const imageRows = await responses[1].json();
+        const imageById = new Map(imageRows.map(row => [row.id, row.image_url]));
+        safeProducts = safeProducts.map(product => ({
+          ...product,
+          image_url: imageById.get(product.id) || null
+        }));
+      }
 
       return res.status(response.ok ? 200 : 500).json({
         ok: response.ok,
