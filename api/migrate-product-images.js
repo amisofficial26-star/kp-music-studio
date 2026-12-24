@@ -44,7 +44,7 @@ export default async function handler(req, res) {
 
     // Batch kecil untuk menghindari timeout dari kolom Base64 yang sangat besar.
     const idsResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/products?select=id&image_url=like.data:image/*&order=created_at.asc&limit=3`,
+      `${SUPABASE_URL}/rest/v1/products?select=id&image_url=like.data%3Aimage%2F%25&order=created_at.asc&limit=3`,
       { headers: dbHeaders() }
     );
     if (!idsResponse.ok) {
@@ -108,7 +108,7 @@ export default async function handler(req, res) {
     }
 
     const remainingResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/products?select=id&image_url=like.data:image/*&limit=1`,
+      `${SUPABASE_URL}/rest/v1/products?select=id&image_url=like.data%3Aimage%2F%25&limit=1`,
       { headers: dbHeaders() }
     );
     if (!remainingResponse.ok) throw new Error("Gagal memeriksa sisa gambar lama");
