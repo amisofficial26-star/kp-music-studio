@@ -2696,6 +2696,39 @@ if (document.readyState === 'loading') {
       document.getElementById('adminLoginModal').classList.add('hidden');
     }
 
+async function migrateLegacyStudioAssets() {
+  const assetFields = [
+    { key: 'logoUrl', prefix: 'logo-migrated' },
+    { key: 'qrisImageUrl', prefix: 'qris-migrated' }
+  ];
+  let changed = false;
+  for (const asset of assetFields) {
+    const value = state.settings?.[asset.key] || '';
+    if (!value.startsWith('data:image/')) continue;
+    try {
+      const blob = await (await fetch(value)).blob();
+      const mime = blob.type || 'image/jpeg';
+      const ext = (mime.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/gi, '');
+      const path = `studio/${asset.prefix}-${Date.now()}.${ext}`;
+      const { error } = await supabaseClient.storage.from('studio-assets').upload(path, blob, {
+        cacheControl: '31536000', contentType: mime, upsert: false
+      });
+      if (error) throw error;
+      const { data } = supabaseClient.storage.from('studio-assets').getPublicUrl(path);
+      state.settings[asset.key] = data.publicUrl;
+      changed = true;
+    } catch (error) {
+      console.warn('Migrasi aset lama gagal:', asset.key, error);
+    }
+  }
+  if (changed) {
+    const saved = await saveStudioState(false);
+    if (!saved) showToast('Aset berhasil diunggah, tetapi pengaturan belum tersimpan. Coba Simpan Pengaturan Studio.');
+    applyAllUIUpdates();
+  }
+  return changed;
+}
+
 async function verifyAdminLogin(e) {
   e.preventDefault();
 
@@ -2753,7 +2786,8 @@ async function verifyAdminLogin(e) {
   isAdminUnlocked = true;
   closeAdminLoginModal();
   navigateTo('admin');
-  showToast('Memuat katalog dan migrasi gambar produk lama...');
+  showToast('Memulihkan logo, QRIS, dan gambar produk lama...');
+  await migrateLegacyStudioAssets();
   await fetchAdminProducts();
   renderAdminAll();
   applyAllUIUpdates();
@@ -3264,12 +3298,14 @@ window.applyRemoteStudioState = function (remoteData) {
   if (!remoteData || typeof remoteData !== 'object' || Array.isArray(remoteData)) return;
 
   const migratedRemote = migrateLegacyBrandValues(remoteData);
+  const localSettings = state.settings || {};
   const mergedSettings = {
-    ...state.settings,
+    ...localSettings,
     ...(migratedRemote.settings || {})
   };
-  if (!mergedSettings.logoUrl && mergedSettings.logoDataUrl) mergedSettings.logoUrl = mergedSettings.logoDataUrl;
-  if (!mergedSettings.qrisImageUrl) mergedSettings.qrisImageUrl = mergedSettings.qrisUrl || mergedSettings.qrisDataUrl || '';
+  // Jangan buang logo/QRIS lokal lama jika database belum memiliki URL penggantinya.
+  if (!mergedSettings.logoUrl) mergedSettings.logoUrl = localSettings.logoUrl || mergedSettings.logoDataUrl || '';
+  if (!mergedSettings.qrisImageUrl) mergedSettings.qrisImageUrl = localSettings.qrisImageUrl || localSettings.qrisUrl || mergedSettings.qrisUrl || mergedSettings.qrisDataUrl || '';
 
   delete mergedSettings.jsonBinKey;
   delete mergedSettings.jsonBinId;
