@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     // Sesi admin tervalidasi boleh menerima URL unduhan untuk pengelolaan produk.
     if (req.method === "GET") {
       let isAdmin = false;
-      const readToken = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+      const readToken = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
 
       if (readToken) {
         try {
