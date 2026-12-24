@@ -13,6 +13,7 @@ async function dbRequest(path) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, private");
   if (req.method !== "GET") {
     return res.status(405).json({
       ok: false,
