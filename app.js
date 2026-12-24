@@ -1676,11 +1676,11 @@ async function lookupClientCode() {
         </div>
         <p class="text-xs text-gray-300">${escapeHtml(booking.packageName)} (${escapeHtml(booking.formation)}, ${Number(booking.songs || 0)} lagu)</p>
         <p class="text-xs text-gray-400">Layanan: ${booking.serviceMode === 'online' ? 'Online / Jarak Jauh' : 'Offline / Datang ke Studio'} • ${booking.serviceMode === 'online' ? 'Mulai pengerjaan: ' : 'Tanggal sesi: '}${escapeHtml(booking.date)}${booking.time ? ' pukul ' + escapeHtml(booking.time) : ''} • Genre: ${escapeHtml(booking.genre)}</p>
-        ${
-          booking.rawDriveUrl
-            ? `<a href="${escapeHtml(safeExternalUrl(booking.rawDriveUrl))}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-emerald-400 text-obsidian text-xs font-extrabold">Download Hasil Raw Google Drive →</a>`
-            : '<p class="text-xs text-gray-400">Link Google Drive hasil raw akan muncul di sini setelah sesi selesai.</p>'
-        }
+        <div class="flex flex-wrap gap-2">
+          ${booking.rawDriveUrl ? `<a href="${escapeHtml(safeExternalUrl(booking.rawDriveUrl))}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-extrabold">Download Hasil Raw →</a>` : ''}
+          ${booking.finalDriveUrl ? `<a href="${escapeHtml(safeExternalUrl(booking.finalDriveUrl))}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-emerald-400 text-obsidian text-xs font-extrabold">Download Hasil Final Mixing & Mastering →</a>` : ''}
+        </div>
+        ${!booking.rawDriveUrl && !booking.finalDriveUrl ? '<p class="text-xs text-gray-400">File hasil rekaman atau hasil final akan muncul di sini setelah diunggah oleh Admin.</p>' : ''}
         <div class="flex flex-wrap gap-2 pt-1">
           <button type="button" onclick="notifyAdminByCode('${booking.code}', 'whatsapp')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">
             📲 Kirim Notif Booking ke WA Admin
@@ -1907,10 +1907,15 @@ async function verifyAdminLogin(e) {
                 <option ${b.status === 'DP Terkonfirmasi / Dijadwalkan' ? 'selected' : ''}>DP Terkonfirmasi / Dijadwalkan</option>
                 <option ${b.status === 'Proses Rekaman' ? 'selected' : ''}>Proses Rekaman</option>
                 <option ${b.status === 'Hasil Raw Tersedia' ? 'selected' : ''}>Hasil Raw Tersedia</option>
+                <option ${b.status === 'Proses Editing' ? 'selected' : ''}>Proses Editing</option>
+                <option ${b.status === 'Proses Mixing' ? 'selected' : ''}>Proses Mixing</option>
+                <option ${b.status === 'Proses Mastering' ? 'selected' : ''}>Proses Mastering</option>
+                <option ${b.status === 'Hasil Final Tersedia' ? 'selected' : ''}>Hasil Final Tersedia</option>
               </select>
             </div>
-            <div class="flex gap-2">
-              <input type="url" value="${escapeHtml(safeExternalUrl(b.rawDriveUrl))}" onchange="updateBookingDrive(${idx}, this.value)" placeholder="Tempel Link Google Drive Hasil Raw..." class="flex-1 bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
+            <div class="grid grid-cols-1 gap-2">
+              <input type="url" value="${escapeHtml(safeExternalUrl(b.rawDriveUrl))}" onchange="updateBookingDrive(${idx}, this.value)" placeholder="Link Google Drive Hasil Raw (opsional)..." class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
+              <input type="url" value="${escapeHtml(safeExternalUrl(b.finalDriveUrl))}" onchange="updateBookingFinalDrive(${idx}, this.value)" placeholder="Link Google Drive Hasil Final Mixing & Mastering..." class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
             </div>
           </div>
         `).join('') : '<p class="text-xs text-gray-400">Belum ada booking rekaman.</p>';
@@ -2009,6 +2014,26 @@ async function toggleOrderApproval(idx) {
       }
       renderAdminOrdersAndBookings();
       showToast('Link Google Drive hasil raw berhasil disimpan.');
+    }
+
+    async function updateBookingFinalDrive(idx, url) {
+      const booking = state.bookings[idx];
+      if (!booking) return;
+      const previousUrl = booking.finalDriveUrl || '';
+      const previousStatus = booking.status;
+      booking.finalDriveUrl = url.trim();
+      if (url.trim()) booking.status = 'Hasil Final Tersedia';
+
+      const saved = await saveStudioState(false);
+      if (!saved) {
+        booking.finalDriveUrl = previousUrl;
+        booking.status = previousStatus;
+        renderAdminOrdersAndBookings();
+        showToast('Link hasil final gagal disimpan ke database.');
+        return;
+      }
+      renderAdminOrdersAndBookings();
+      showToast('Link hasil final mixing & mastering berhasil disimpan.');
     }
 
 
