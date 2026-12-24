@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
 
@@ -14,9 +16,7 @@ async function dbRequest(path, options = {}) {
 }
 
 function makeBookingCode() {
-  const timePart = Date.now().toString(36).toUpperCase();
-  const randomPart = Math.random().toString(36).slice(2, 10).toUpperCase();
-  return `KPM-${timePart}${randomPart}`;
+  return "KPM-" + randomBytes(12).toString("hex").toUpperCase();
 }
 
 export default async function handler(req, res) {
