@@ -1253,42 +1253,67 @@ async function fetchAdminProducts() {
   }
 }
 
-    function saveStudioState(skipCloud) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('Storage warning:', e);
-      }
-      if (!skipCloud && typeof window.cloudSyncPushFn === 'function') {
-        window.cloudSyncPushFn(state);
-      }
+    
+
+async function saveStudioState(skipCloud = false) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.warn('Local storage warning:', error);
+  }
+
+  if (skipCloud) return true;
+
+  try {
+    const { data: { session }, error: sessionError } =
+      await supabaseClient.auth.getSession();
+
+    if (sessionError) throw sessionError;
+    if (!session) {
+      throw new Error('Admin belum login atau sesi telah berakhir.');
     }
 
-    // Bridge for Real-Time Cloud Sync module
-    window.getLocalStudioState = function () {
-      return state;
-    };
+    const payload = JSON.parse(JSON.stringify(state));
 
-    window.applyRemoteStudioState = function (remoteData) {
-      if (!remoteData || typeof remoteData !== 'object') return;
-      const mergedSettings = { ...state.settings, ...(remoteData.settings || {}) };
-      delete mergedSettings.jsonBinKey;
-      delete mergedSettings.jsonBinId;
-      delete mergedSettings.adminPasscode;
-      mergedSettings.brandName = migrateLegacyBrandText(mergedSettings.brandName) || 'KP MUSIC STUDIO';
-      mergedSettings.danaNumber = migrateLegacyBrandText(mergedSettings.danaNumber);
-      mergedSettings.bankInfo = migrateLegacyBrandText(mergedSettings.bankInfo);
-      // Produk dikelola Supabase; abaikan daftar produk dari JSONBin.
-      const remoteProducts = state.products;
-      state = {
-        ...state,
-        ...remoteData,
-        settings: mergedSettings,
-        products: remoteProducts
-      };
-      saveStudioState(true);
-      applyAllUIUpdates();
-    };
+    // Produk dan pesanan memiliki tabel/API tersendiri.
+    delete payload.products;
+    delete payload.orders;
+
+    if (payload.settings) {
+      delete payload.settings.jsonBinKey;
+      delete payload.settings.jsonBinId;
+      delete payload.settings.adminPasscode;
+    }
+
+    const response = await fetch('/api/admin-settings', {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${session.access_token}`
+      },
+      body: JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.message || 'Gagal menyimpan pengaturan.');
+    }
+
+    const badge = document.getElementById('cloudSyncBadge');
+    if (badge) badge.textContent = '☁️ Supabase Live (Tersinkron)';
+
+    return true;
+  } catch (error) {
+    console.error('Supabase save error:', error);
+
+    const badge = document.getElementById('cloudSyncBadge');
+    if (badge) badge.textContent = '⚠️ Gagal Sinkron Supabase';
+
+    showToast('Gagal menyimpan ke server: ' + error.message);
+    return false;
+  }
+}
 
     function formatPrice(idrAmount) {
       const cfg = CURRENCY_RATES[state.currency] || CURRENCY_RATES.IDR;
@@ -2692,21 +2717,55 @@ async function toggleOrderApproval(idx) {
       showToast('Video YouTube ditambahkan!');
     }
 
-    function handleLogoUpload(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const dataUrl = ev.target.result;
-        state.settings.logoUrl = dataUrl;
-        document.getElementById('setLogoUrl').value = dataUrl;
-        saveStudioState();
-        renderAdminLogoPreview(dataUrl);
-        applyAllUIUpdates();
-        showToast('Logo studio berhasil diperbarui!');
-      };
-      reader.readAsDataURL(file);
-    }
+    async function handleLogoUpload(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    showToast('File harus berupa gambar.');
+    return;
+  }
+
+  try {
+    showToast('Mengunggah logo ke Supabase...');
+
+    const extension = file.name.split('.').pop().toLowerCase();
+    const filePath = `studio/logo-${Date.now()}.${extension}`;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from('studio-assets')
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabaseClient
+      .storage
+      .from('studio-assets')
+      .getPublicUrl(filePath);
+
+    const publicUrl = data.publicUrl;
+
+    state.settings.logoUrl = publicUrl;
+
+    document.getElementById('setLogoUrl').value = publicUrl;
+
+   const saved = await saveStudioState(false);
+if (!saved) return;
+    renderAdminLogoPreview(publicUrl);
+    applyAllUIUpdates();
+
+    showToast('Logo berhasil diunggah ke Supabase Storage!');
+
+  } catch (error) {
+    console.error('Logo upload error:', error);
+    showToast('Upload logo gagal: ' + error.message);
+  }
+}
 
     function removeStudioLogo() {
       state.settings.logoUrl = '';
@@ -2728,18 +2787,56 @@ async function toggleOrderApproval(idx) {
         : 'KP';
     }
 
-    function handleQrisUpload(e) {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        state.settings.qrisImageUrl = ev.target.result;
-        saveStudioState();
-        renderAdminQrisPreview();
-        showToast('Gambar QRIS berhasil diunggah!');
-      };
-      reader.readAsDataURL(file);
-    }
+    
+async function handleQrisUpload(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/')) {
+    showToast('File harus berupa gambar.');
+    return;
+  }
+
+  try {
+    showToast('Mengunggah QRIS ke Supabase...');
+
+    const extension = file.name.split('.').pop().toLowerCase();
+    const filePath = `studio/qris-${Date.now()}.${extension}`;
+
+    const { error: uploadError } = await supabaseClient
+      .storage
+      .from('studio-assets')
+      .upload(filePath, file, {
+        cacheControl: '3600',
+        contentType: file.type,
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabaseClient
+      .storage
+      .from('studio-assets')
+      .getPublicUrl(filePath);
+
+    const publicUrl = data.publicUrl;
+
+    state.settings.qrisImageUrl = publicUrl;
+
+    const saved = await saveStudioState(false);
+    if (!saved) return;
+
+    renderAdminQrisPreview();
+    applyAllUIUpdates();
+
+    showToast('QRIS berhasil diunggah dan disimpan!');
+
+  } catch (error) {
+    console.error('QRIS upload error:', error);
+    showToast('Upload QRIS gagal: ' + error.message);
+  }
+}
+
 
     function removeStudioQris() {
       state.settings.qrisImageUrl = '';
@@ -2817,13 +2914,20 @@ async function toggleOrderApproval(idx) {
       a.remove();
     }
 
-    function forcePushCloudSync() {
-      if (typeof window.cloudSyncPushFn === 'function') {
-        window.cloudSyncPushFn(state, true);
-      } else {
-        showToast('Modul sinkronisasi belum siap. Muat ulang halaman dan coba lagi.');
-      }
-    }
+    
+
+async function forcePushCloudSync() {
+  const badge = document.getElementById('cloudSyncBadge');
+  if (badge) badge.textContent = '☁️ Menyimpan ke Supabase...';
+
+  const success = await saveStudioState(false);
+
+  if (success) {
+    if (badge) badge.textContent = '☁️ Supabase Live (Tersinkron)';
+    showToast('Berhasil disinkronkan ke Supabase.');
+  }
+}
+
 
     function updateAdminAlertBadge() {
       const pendingCount = state.orders.filter(o => !o.approved).length + state.bookings.filter(b => b.status === 'Menunggu Konfirmasi DP').length;
@@ -2906,8 +3010,40 @@ async function toggleOrderApproval(idx) {
       if (isAdminUnlocked) renderAdminAll();
     }
 
-   
+
 window.addEventListener('DOMContentLoaded', async () => {
+  const badge = document.getElementById('cloudSyncBadge');
+
+  try {
+    const response = await fetch('/api/admin-settings', {
+      method: 'GET',
+      cache: 'no-store'
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.ok) {
+      throw new Error(result.message || 'Gagal memuat pengaturan.');
+    }
+
+    if (
+      result.settings &&
+      typeof window.applyRemoteStudioState === 'function'
+    ) {
+      window.applyRemoteStudioState(result.settings);
+    }
+
+    if (badge) {
+      badge.textContent = '☁️ Supabase Live (Tersinkron)';
+    }
+  } catch (error) {
+    console.error('Gagal memuat pengaturan Supabase:', error);
+
+    if (badge) {
+      badge.textContent = '⚠️ Gagal Memuat Supabase';
+    }
+  }
+
   applyAllUIUpdates();
   navigateTo('home');
 
@@ -2917,134 +3053,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     applyAllUIUpdates();
   }
 });
-    </script>
 
 
-  <!-- ===================================================================== -->
-  <!-- REAL-TIME MULTI-DEVICE CLOUD SYNC MODULE (JSONBIN.IO)                 -->
-  <!-- ===================================================================== -->
-  <script>
-    (function initKpMusicJsonBinCloud() {
-      const badge = document.getElementById('cloudSyncBadge');
-
-     
-async function pullFromJsonBin() {
-  try {
-    const res = await fetch('/api/jsonbin-sync', {
-      method: 'GET'
-    });
-
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-
-    const json = await res.json();
-
-    if (
-      json &&
-      json.record &&
-      typeof json.record === 'object' &&
-      !Array.isArray(json.record) &&
-      typeof window.applyRemoteStudioState === 'function'
-    ) {
-      window.applyRemoteStudioState(json.record);
-      if (badge) badge.textContent = '☁️ JSONBin Live (Tersinkron)';
-    } else {
-      throw new Error('Format data JSONBin tidak valid.');
-    }
-  } catch (err) {
-    console.warn('JSONBin pull error:', err);
-    if (badge) badge.textContent = '⚠️ Gagal Mengambil Data JSONBin';
-  }
-}
-
-
-window.cloudSyncPushFn = async function (latestState, showManualToast) {
-  try {
-    if (badge) badge.textContent = '☁️ Menyiapkan sinkronisasi...';
-
-    const { data: { session }, error } =
-      await supabaseClient.auth.getSession();
-
-    if (error || !session) {
-      throw new Error('Admin belum login atau sesi telah berakhir');
-    }
-
-    const payload = JSON.parse(JSON.stringify(latestState || {}));
-
-    // Produk dikelola Supabase, bukan JSONBin.
-    delete payload.products;
-
-    // Jangan pernah mengirim kredensial lama ke JSONBin.
-    if (payload.settings && typeof payload.settings === 'object') {
-      delete payload.settings.jsonBinKey;
-      delete payload.settings.jsonBinId;
-      delete payload.settings.adminPasscode;
-    }
-
-    // Hapus gambar Base64 agar permintaan tidak terlalu besar.
-    function removeBase64Images(value) {
-      if (typeof value === 'string') {
-        return /^data:image\/[^;]+;base64,/i.test(value)
-          ? undefined
-          : value;
-      }
-
-      if (Array.isArray(value)) {
-        return value
-          .map(removeBase64Images)
-          .filter(item => item !== undefined);
-      }
-
-      if (value && typeof value === 'object') {
-        const cleaned = {};
-        for (const [key, item] of Object.entries(value)) {
-          const result = removeBase64Images(item);
-          if (result !== undefined) cleaned[key] = result;
-        }
-        return cleaned;
-      }
-
-      return value;
-    }
-
-    const cleanPayload = removeBase64Images(payload);
-    const body = JSON.stringify(cleanPayload);
-
-    if (new TextEncoder().encode(body).length > 3500000) {
-      throw new Error('Data sinkronisasi masih terlalu besar.');
-    }
-
-    const res = await fetch('/api/jsonbin-sync', {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${session.access_token}`
-      },
-      body
-    });
-
-    if (!res.ok) {
-      const result = await res.json().catch(() => ({}));
-      throw new Error(result.message || 'HTTP ' + res.status);
-    }
-
-    if (badge) badge.textContent = '☁️ JSONBin Live (Semua Device)';
-    if (showManualToast) {
-      showToast('Berhasil disinkronkan ke JSONBin.io!');
-    }
-
-  } catch (err) {
-    console.error('JSONBin push error:', err);
-
-    if (badge) badge.textContent = '⚠️ Gagal Sinkron JSONBin';
-    if (showManualToast) {
-      showToast('Gagal sinkronisasi: ' + err.message);
-    }
-  }
-};
-      window.addEventListener('DOMContentLoaded', () => {
-        pullFromJsonBin();
-      });
-    })();
-  </script>
 </body>
 </html>
