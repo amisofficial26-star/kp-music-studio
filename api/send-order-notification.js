@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
@@ -20,8 +22,7 @@ function escapeHtml(value = "") {
 }
 
 function createOrderNumber() {
-  return "ORD-" + Date.now().toString(36).toUpperCase() +
-    Math.random().toString(36).slice(2, 6).toUpperCase();
+  return "ORD-" + randomBytes(12).toString("hex").toUpperCase();
 }
 
 async function supabaseRequest(path, options = {}) {
