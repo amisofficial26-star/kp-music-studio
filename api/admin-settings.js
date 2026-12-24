@@ -85,9 +85,25 @@ export default async function handler(req, res) {
         }
       }
 
+      // Jangan kirim riwayat pesanan, booking, atau data pelanggan ke endpoint publik.
+      let publicSettings = savedSettings;
+      if (publicSettings && typeof publicSettings === "object") {
+        publicSettings = JSON.parse(JSON.stringify(publicSettings));
+        delete publicSettings.orders;
+        delete publicSettings.productOrders;
+        delete publicSettings.bookings;
+        delete publicSettings.customers;
+        if (publicSettings.settings) {
+          delete publicSettings.settings.adminPassHash;
+          delete publicSettings.settings.adminPasscode;
+          delete publicSettings.settings.jsonBinKey;
+          delete publicSettings.settings.jsonBinId;
+        }
+      }
+
       return res.status(200).json({
         ok: true,
-        settings: savedSettings
+        settings: publicSettings
       });
     }
 
