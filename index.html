@@ -1153,12 +1153,27 @@ const supabaseClient = window.supabase.createClient(
         .replace(/SENAVORA/gi, 'KP MUSIC STUDIO');
     }
 
+    function migrateLegacyBrandValues(value) {
+      if (typeof value === 'string') return migrateLegacyBrandText(value);
+      if (Array.isArray(value)) return value.map(migrateLegacyBrandValues);
+      if (value && typeof value === 'object') {
+        const migrated = {};
+        for (const [key, item] of Object.entries(value)) {
+          migrated[key] = migrateLegacyBrandValues(item);
+        }
+        return migrated;
+      }
+      return value;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('senavora_musicworks_state_v3');
         if (!raw) return JSON.parse(JSON.stringify(defaultState));
-        const parsed = JSON.parse(raw);
+        const parsed = migrateLegacyBrandValues(JSON.parse(raw));
         const mergedSettings = { ...defaultState.settings, ...(parsed.settings || {}) };
+        if (!mergedSettings.logoUrl && mergedSettings.logoDataUrl) mergedSettings.logoUrl = mergedSettings.logoDataUrl;
+        if (!mergedSettings.qrisImageUrl) mergedSettings.qrisImageUrl = mergedSettings.qrisUrl || mergedSettings.qrisDataUrl || '';
         delete mergedSettings.jsonBinKey;
         delete mergedSettings.jsonBinId;
         delete mergedSettings.adminPasscode;
@@ -2879,7 +2894,7 @@ async function handleQrisUpload(e) {
       showToast('Konfigurasi JSONBin lama di browser dihapus.');
     }
 
-    function saveStudioSettings(e) {
+    async function saveStudioSettings(e) {
       e.preventDefault();
       state.settings.brandName = document.getElementById('setBrandName').value.trim() || 'KP MUSIC STUDIO';
       state.settings.tagline = document.getElementById('setTagline').value.trim() || 'MUSIC • AUDIO • PRODUCTION • RECORDING';
@@ -2899,9 +2914,13 @@ async function handleQrisUpload(e) {
       delete state.settings.adminPasscode;
       localStorage.removeItem('senavora_jsonbin_config_v1');
 
-      saveStudioState();
+      const saved = await saveStudioState(false);
+      if (!saved) {
+        showToast('Pengaturan belum tersimpan ke server. Periksa login admin dan koneksi.');
+        return;
+      }
       applyAllUIUpdates();
-      showToast('Pengaturan studio, logo & JSONBin berhasil disimpan!');
+      showToast('Pengaturan studio berhasil disimpan ke Supabase dan tersinkron antar-perangkat.');
     }
 
     function exportStudioBackup() {
@@ -3019,10 +3038,13 @@ window.getLocalStudioState = function () {
 window.applyRemoteStudioState = function (remoteData) {
   if (!remoteData || typeof remoteData !== 'object' || Array.isArray(remoteData)) return;
 
+  const migratedRemote = migrateLegacyBrandValues(remoteData);
   const mergedSettings = {
     ...state.settings,
-    ...(remoteData.settings || {})
+    ...(migratedRemote.settings || {})
   };
+  if (!mergedSettings.logoUrl && mergedSettings.logoDataUrl) mergedSettings.logoUrl = mergedSettings.logoDataUrl;
+  if (!mergedSettings.qrisImageUrl) mergedSettings.qrisImageUrl = mergedSettings.qrisUrl || mergedSettings.qrisDataUrl || '';
 
   delete mergedSettings.jsonBinKey;
   delete mergedSettings.jsonBinId;
@@ -3039,7 +3061,7 @@ window.applyRemoteStudioState = function (remoteData) {
 
   state = {
     ...state,
-    ...remoteData,
+    ...migratedRemote,
     settings: mergedSettings,
     products: currentProducts,
     orders: currentOrders
