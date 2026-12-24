@@ -346,7 +346,7 @@ const supabaseClient = window.supabase.createClient(
           customerName: identity.customerName || '',
           customerWhatsapp: identity.customerWhatsapp || ''
         };
-        fetch('/api/track', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
+        fetch('/api/admin-orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(() => {});
       } catch (error) { console.debug('Analytics skipped:', error); }
     }
     function trackCurrentPage() {
@@ -1043,6 +1043,7 @@ async function submitDigitalOrder(e) {
 
     const orderCode = result.orderCode;
     const total = result.total;
+    trackKpEvent('purchase_submitted', { orderCode, total, items: purchasedItems.map(item => ({ product: item.title, variant: item.variantName, price: item.price })) }, { customerName: buyerName, customerWhatsapp: buyerWa });
 
     const newOrder = {
       code: orderCode,
@@ -1209,7 +1210,7 @@ async function submitDigitalOrder(e) {
       try {
         const { data: { session } } = await supabaseClient.auth.getSession();
         if (!session?.access_token) throw new Error('Sesi Admin tidak ditemukan. Silakan login ulang.');
-        const response = await fetch('/api/admin-analytics', { headers: { Authorization: 'Bearer ' + session.access_token }, cache: 'no-store' });
+        const response = await fetch('/api/admin-orders?analytics=1', { headers: { Authorization: 'Bearer ' + session.access_token }, cache: 'no-store' });
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.message || 'Gagal memuat statistik.');
         const summary = result.summary || {};
