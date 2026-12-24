@@ -1220,7 +1220,14 @@ const supabaseClient = window.supabase.createClient(
 
 async function fetchAdminProducts() {
   try {
-    const response = await fetch('/api/admin-products');
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const response = await fetch('/api/admin-products', {
+      method: 'GET',
+      cache: 'no-store',
+      headers: session?.access_token
+        ? { Authorization: `Bearer ${session.access_token}` }
+        : {}
+    });
     const result = await response.json();
 
     if (!response.ok || !result.ok) {
@@ -2070,17 +2077,54 @@ async function fetchAdminOrders() {
         : 'Belum ada gambar';
     }
 
-    function handleProductImageUpload(e) {
+    async function handleProductImageUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (ev) {
-        const dataUrl = ev.target.result;
-        document.getElementById('prodImageUrl').value = dataUrl;
-        updateAdminProductImagePreview(dataUrl);
-        showToast('Gambar produk berhasil dimuat! Klik Simpan Produk untuk menerapkan.');
-      };
-      reader.readAsDataURL(file);
+
+      if (!file.type.startsWith('image/')) {
+        showToast('File harus berupa gambar.');
+        e.target.value = '';
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Ukuran gambar maksimal 5 MB.');
+        e.target.value = '';
+        return;
+      }
+
+      try {
+        const { data: { session }, error: sessionError } =
+          await supabaseClient.auth.getSession();
+        if (sessionError || !session) {
+          throw new Error('Silakan login Admin sebelum mengunggah gambar.');
+        }
+
+        showToast('Mengunggah gambar produk ke Supabase Storage...');
+        const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const filePath = `studio/products/product-${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extension}`;
+        const { error: uploadError } = await supabaseClient
+          .storage
+          .from('studio-assets')
+          .upload(filePath, file, {
+            cacheControl: '3600',
+            contentType: file.type,
+            upsert: false
+          });
+        if (uploadError) throw uploadError;
+
+        const { data } = supabaseClient
+          .storage
+          .from('studio-assets')
+          .getPublicUrl(filePath);
+        const publicUrl = data.publicUrl;
+
+        document.getElementById('prodImageUrl').value = publicUrl;
+        updateAdminProductImagePreview(publicUrl);
+        showToast('Gambar tersimpan di Supabase Storage. Lanjutkan dengan Simpan Produk.');
+      } catch (error) {
+        console.error('Product image upload:', error);
+        showToast('Upload gambar gagal: ' + error.message);
+      }
     }
 
     function clearAdminProductImage() {
@@ -2228,11 +2272,39 @@ async function saveAdminProduct(e) {
   }
 }
 
-    function deleteAdminProduct(id) {
-      state.products = state.products.filter(p => p.id !== id);
-      saveStudioState();
-      applyAllUIUpdates();
-      showToast('Produk dihapus.');
+    async function deleteAdminProduct(id) {
+      const product = state.products.find(p => p.id === id);
+      if (!product) return;
+
+      if (!confirm(`Hapus produk "${product.title}" dari katalog?`)) return;
+
+      try {
+        const { data: { session }, error } = await supabaseClient.auth.getSession();
+        if (error || !session) {
+          throw new Error('Sesi Admin berakhir. Silakan login kembali.');
+        }
+
+        const response = await fetch('/api/admin-products', {
+          method: 'DELETE',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`
+          },
+          body: JSON.stringify({ id })
+        });
+        const result = await response.json();
+
+        if (!response.ok || !result.ok) {
+          throw new Error(result.message || 'Produk gagal dihapus dari database.');
+        }
+
+        await fetchAdminProducts();
+        applyAllUIUpdates();
+        showToast('Produk berhasil dihapus dari katalog dan database.');
+      } catch (error) {
+        console.error('Hapus produk:', error);
+        showToast(error.message || 'Gagal menghapus produk.');
+      }
     }
 
     function renderBookingPackages() {
