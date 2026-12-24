@@ -22,6 +22,7 @@ const PRODUCT_FIELDS = [
 ];
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, private");
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SECRET_KEY) {
     return res.status(500).json({
       ok: false,
