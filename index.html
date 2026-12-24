@@ -505,7 +505,7 @@
               <label class="block text-xs font-semibold text-gray-300 mb-1.5">Kategori Formasi *</label>
               <select id="bookFormationSelect" onchange="recalculateBookingEstimate()" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none">
                 <option value="band">Full Band</option>
-                <option value="vocal1">Vokal &amp; 1 Instrumen</option>
+                <option value="vocal">Vokal &amp; 1 Instrumen</option>
               </select>
             </div>
             <div>
@@ -516,17 +516,26 @@
               <label class="block text-xs font-semibold text-gray-300 mb-1.5">Genre Musik *</label>
               <input type="text" id="bookGenre" required placeholder="Pop, Rock, Emo, Koplo, Akustik..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Tanggal Sesi *</label>
-              <input type="date" id="bookDate" required class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Metode Layanan *</label>
+              <select id="bookServiceMode" onchange="updateBookingMode()" class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none">
+                <option value="offline">Offline — Datang ke Studio</option>
+                <option value="online">Online — Jarak Jauh</option>
+              </select>
+              <p class="text-[11px] text-gray-400 mt-1.5">Offline untuk sesi langsung di studio. Online untuk pengerjaan jarak jauh melalui pengiriman file digital.</p>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-gray-300 mb-1.5">Jam Mulai *</label>
+              <label id="bookDateLabel" class="block text-xs font-semibold text-gray-300 mb-1.5">Tanggal Rencana Sesi *</label>
+              <input type="date" id="bookDate" required class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
+              <p id="bookDateHelp" class="text-[11px] text-gray-400 mt-1">Tanggal pilihan Anda; jadwal final dikonfirmasi Admin.</p>
+            </div>
+            <div id="bookTimeField">
+              <label id="bookTimeLabel" class="block text-xs font-semibold text-gray-300 mb-1.5">Jam Mulai *</label>
               <input type="time" id="bookTime" value="13:00" required class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none" />
             </div>
             <div class="sm:col-span-2">
               <label class="block text-xs font-semibold text-gray-300 mb-1.5">Catatan / Link Demo Referensi (Opsional)</label>
-              <textarea id="bookNotes" rows="2" placeholder="Tulis konsep lagu atau link demo Google Drive..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none"></textarea>
+              <textarea id="bookNotes" rows="2" placeholder="Tulis konsep lagu, link demo Google Drive, atau link folder file rekaman untuk layanan online..." class="w-full bg-charcoal border border-white/15 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-champagne focus:outline-none"></textarea>
             </div>
 
             <!-- Live Price Estimate -->
