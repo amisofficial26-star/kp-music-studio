@@ -2936,15 +2936,24 @@ if (!saved) return;
   }
 }
 
-    function removeStudioLogo() {
+    async function removeStudioLogo() {
+      const previousUrl = state.settings.logoUrl || '';
       state.settings.logoUrl = '';
+
+      const saved = await saveStudioState(false);
+      if (!saved) {
+        state.settings.logoUrl = previousUrl;
+        renderAdminLogoPreview(previousUrl);
+        showToast('Logo gagal dihapus dari database.');
+        return;
+      }
+
       document.getElementById('setLogoUrl').value = '';
       const logoInput = document.getElementById('logoFileInput');
       if (logoInput) logoInput.value = '';
-      saveStudioState();
       renderAdminLogoPreview('');
       applyAllUIUpdates();
-      showToast('Logo gambar dihapus (kembali ke inisial KP).');
+      showToast('Logo berhasil dihapus dari pengaturan studio.');
     }
 
     function renderAdminLogoPreview(urlOverride) {
@@ -3007,11 +3016,23 @@ async function handleQrisUpload(e) {
 }
 
 
-    function removeStudioQris() {
+    async function removeStudioQris() {
+      const previousUrl = state.settings.qrisImageUrl || '';
       state.settings.qrisImageUrl = '';
-      saveStudioState();
+
+      const saved = await saveStudioState(false);
+      if (!saved) {
+        state.settings.qrisImageUrl = previousUrl;
+        renderAdminQrisPreview();
+        showToast('QRIS gagal dihapus dari database.');
+        return;
+      }
+
+      const qrisInput = document.getElementById('qrisFileInput');
+      if (qrisInput) qrisInput.value = '';
       renderAdminQrisPreview();
-      showToast('Gambar QRIS dihapus.');
+      updateCheckoutPaymentBox();
+      showToast('Gambar QRIS berhasil dihapus dari pengaturan studio.');
     }
 
     function renderAdminQrisPreview() {
