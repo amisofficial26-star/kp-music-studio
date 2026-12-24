@@ -120,52 +120,8 @@ export default async function handler(req, res) {
         }
       }
 
-      // Jika URL logo/QRIS hilang dari backup, cari aset lama di Supabase Storage.
-      if (savedSettings && typeof savedSettings === "object") {
-        savedSettings = migrateLegacyBrandValues(savedSettings);
-        savedSettings.settings = savedSettings.settings || {};
-        if (!savedSettings.settings.logoUrl || !savedSettings.settings.qrisImageUrl) {
-          try {
-            const storageResponse = await fetch(
-              `${SUPABASE_URL}/storage/v1/object/list/studio-assets`,
-              {
-                method: "POST",
-                headers: {
-                  ...dbHeaders,
-                  "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                  prefix: "studio",
-                  limit: 100,
-                  offset: 0,
-                  sortBy: { column: "created_at", order: "desc" }
-                })
-              }
-            );
-            if (storageResponse.ok) {
-              const assets = await storageResponse.json();
-              const logo = assets.find(item => /(^|\/)logo-/i.test(item.name || ""));
-              const qris = assets.find(item => /(^|\/)qris-/i.test(item.name || ""));
-              const assetPath = item => {
-                const name = String(item?.name || "");
-                return name.startsWith("studio/") ? name : `studio/${name}`;
-              };
-              if (!savedSettings.settings.logoUrl && logo) {
-                savedSettings.settings.logoUrl =
-                  `${SUPABASE_URL}/storage/v1/object/public/studio-assets/${assetPath(logo).split("/").map(encodeURIComponent).join("/")}`;
-              }
-              if (!savedSettings.settings.qrisImageUrl && qris) {
-                savedSettings.settings.qrisImageUrl =
-                  `${SUPABASE_URL}/storage/v1/object/public/studio-assets/${assetPath(qris).split("/").map(encodeURIComponent).join("/")}`;
-              }
-            } else {
-              console.error("Storage asset recovery failed:", storageResponse.status);
-            }
-          } catch (storageError) {
-            console.error("Storage asset recovery error:", storageError);
-          }
-        }
-      }
+      // Logo dan QRIS memakai URL publik yang disimpan saat upload.
+      // Hindari request Storage list pada setiap kunjungan halaman.
 
       // Hanya sesi admin tervalidasi yang boleh menerima riwayat pesanan/booking.
       let isAdminRequest = false;
@@ -200,6 +156,9 @@ export default async function handler(req, res) {
       const responseSettings = savedSettings && typeof savedSettings === "object"
         ? stripPrivateFields(savedSettings, isAdminRequest)
         : null;
+
+      // Cache hanya untuk pengunjung publik; sesi admin selalu membaca data terbaru.
+      if (!readToken) res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=120");
 
       return res.status(200).json({
         ok: true,
