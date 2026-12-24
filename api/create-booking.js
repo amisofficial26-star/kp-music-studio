@@ -1,0 +1,132 @@
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
+
+async function dbRequest(path, options = {}) {
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      apikey: SUPABASE_SECRET_KEY,
+      Authorization: `Bearer ${SUPABASE_SECRET_KEY}`,
+      "Content-Type": "application/json",
+      ...options.headers
+    }
+  });
+}
+
+function makeBookingCode() {
+  const timePart = Date.now().toString(36).toUpperCase();
+  const randomPart = Math.random().toString(36).slice(2, 10).toUpperCase();
+  return `KPM-${timePart}${randomPart}`;
+}
+
+export default async function handler(req, res) {
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    return res.status(405).json({ ok: false, message: "Metode tidak diizinkan" });
+  }
+
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY) {
+    return res.status(500).json({ ok: false, message: "Konfigurasi Supabase belum lengkap" });
+  }
+
+  try {
+    const body = req.body || {};
+    const clientName = String(body.clientName || "").trim();
+    const clientWa = String(body.clientWa || "").trim();
+    const packageId = String(body.packageId || "").trim();
+    const formation = String(body.formation || "");
+    const songs = Number(body.songs || 1);
+    const genre = String(body.genre || "").trim();
+    const date = String(body.date || "");
+    const time = String(body.time || "");
+    const notes = String(body.notes || "").trim();
+
+    if (
+      clientName.length < 2 || clientName.length > 100 ||
+      clientWa.length < 5 || clientWa.length > 30 ||
+      !packageId || !["band", "vocal"].includes(formation) ||
+      !Number.isInteger(songs) || songs < 1 || songs > 20 ||
+      genre.length > 100 || notes.length > 1000 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !/^\d{2}:\d{2}$/.test(time)
+    ) {
+      return res.status(400).json({ ok: false, message: "Data booking tidak lengkap atau tidak valid" });
+    }
+
+    const settingsResponse = await dbRequest(
+      "studio_settings?setting_key=eq.main&select=setting_value&limit=1"
+    );
+    if (!settingsResponse.ok) {
+      return res.status(500).json({ ok: false, message: "Gagal membaca paket booking" });
+    }
+
+    const rows = await settingsResponse.json();
+    const studioState = rows[0]?.setting_value || {};
+    const packages = Array.isArray(studioState.packages) ? studioState.packages : [];
+    const selectedPackage = packages.find(item => String(item.id) === packageId);
+
+    if (!selectedPackage) {
+      return res.status(400).json({ ok: false, message: "Paket booking tidak ditemukan" });
+    }
+
+    const unitPrice = Number(formation === "band"
+      ? selectedPackage.bandPrice
+      : selectedPackage.vocalPrice);
+    const total = unitPrice * songs;
+
+    if (!Number.isFinite(unitPrice) || unitPrice <= 0 || !Number.isFinite(total)) {
+      return res.status(400).json({ ok: false, message: "Harga paket booking tidak valid" });
+    }
+
+    const booking = {
+      code: makeBookingCode(),
+      clientName,
+      clientWa,
+      packageName: String(selectedPackage.name || "Paket Studio"),
+      formation: formation === "band" ? "Full Band" : "Vokal & 1 Instrumen",
+      songs,
+      genre,
+      date,
+      time,
+      notes,
+      total,
+      status: "Menunggu Konfirmasi DP",
+      rawDriveUrl: "",
+      createdAt: new Date().toISOString()
+    };
+
+    const existingBookings = Array.isArray(studioState.bookings) ? studioState.bookings : [];
+    const updatedState = {
+      ...studioState,
+      bookings: [booking, ...existingBookings.filter(item => item?.code !== booking.code)]
+    };
+
+    const saveResponse = await dbRequest(
+      "studio_settings?on_conflict=setting_key",
+      {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify({
+          setting_key: "main",
+          setting_value: updatedState,
+          updated_at: new Date().toISOString()
+        })
+      }
+    );
+
+    if (!saveResponse.ok) {
+      const details = await saveResponse.text();
+      console.error("Booking save failed:", details);
+      return res.status(500).json({ ok: false, message: "Booking gagal disimpan ke database" });
+    }
+
+    return res.status(201).json({
+      ok: true,
+      booking,
+      message: "Booking berhasil disimpan"
+    });
+  } catch (error) {
+    console.error("Create booking API:", error);
+    return res.status(500).json({ ok: false, message: "Terjadi kesalahan saat menyimpan booking" });
+  }
+}
