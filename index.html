@@ -2002,7 +2002,7 @@ async function submitDigitalOrder(e) {
     }
 
     function renderAdminAll() {
-  renderAdminProducts();
+  fetchAdminProducts().then(() => renderAdminProducts());
   renderAdminOrdersAndBookings();
   renderAdminPackages();
   renderAdminVideos();
