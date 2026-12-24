@@ -1050,31 +1050,62 @@ async function submitDigitalOrder(e) {
       }
     }
 
-    function notifyAdminByCode(code, channel) {
-      const order = state.orders.find(o => o.code === code);
-      if (order) {
-        notifyAdminNewOrder(order, channel);
+    async function notifyAdminByCode(code, channel) {
+      const brand = state.settings.brandName || 'KP MUSIC STUDIO';
+      const adminEmail = (state.settings.adminEmail || 'amisofficial26@gmail.com').trim();
+
+      if (channel === 'email') {
+        let subject = '';
+        let message = '';
+
+        const order = state.orders.find(o => o.code === code);
+        if (order) {
+          subject = `[${brand}] Pesanan ${order.code} - ${order.buyerName}`;
+          message = buildAdminOrderNotificationMessage(order).replace(/\*/g, '');
+        } else {
+          try {
+            const response = await fetch(`/api/client-booking?code=${encodeURIComponent(code)}`);
+            const result = await response.json();
+            if (!response.ok || !result.ok || !result.booking) {
+              throw new Error(result.message || 'Data booking tidak ditemukan.');
+            }
+            const booking = result.booking;
+            subject = `[${brand}] Booking Studio ${booking.code} - ${booking.clientName}`;
+            message =
+              `Halo Admin ${brand},\n\nSaya ingin menghubungi Admin terkait booking studio berikut:\n\n` +
+              `Kode Booking: ${booking.code}\n` +
+              `Nama Klien: ${booking.clientName}\n` +
+              `Paket: ${booking.packageName}\n` +
+              `Layanan: ${booking.serviceMode === 'online' ? 'Online' : 'Offline'}\n` +
+              `Tanggal: ${booking.date}${booking.time ? ' pukul ' + booking.time : ''}\n` +
+              `Jumlah Lagu: ${booking.songs}\n` +
+              `Genre: ${booking.genre}\n` +
+              `Status: ${booking.status}\n\nMohon bantuannya. Terima kasih.`;
+          } catch (error) {
+            showToast(error.message || 'Tidak dapat memuat detail booking.');
+            return;
+          }
+        }
+
+        const gmailUrl = 'https://mail.google.com/mail/?view=cm&fs=1&' +
+          new URLSearchParams({ to: adminEmail, su: subject, body: message }).toString();
+        window.location.assign(gmailUrl);
         return;
       }
+
       const booking = state.bookings.find(b => b.code === code);
       if (booking) {
-        const brand = state.settings.brandName || 'KP MUSIC STUDIO';
         const msg =
-          `🔔 *BOOKING STUDIO BARU — ${brand}*\n\n` +
+          `🔔 *BOOKING STUDIO — ${brand}*\n\n` +
           `• Kode Booking: *${booking.code}*\n` +
           `• Klien / Band: *${booking.clientName}*\n` +
           `• No. WhatsApp: ${booking.clientWa}\n` +
           `• Paket: ${booking.packageName} (${booking.formation}, ${booking.songs} lagu)\n` +
-          `• Jadwal: ${booking.date} pukul ${booking.time}\n` +
+          `• Layanan: ${booking.serviceMode === 'online' ? 'Online' : 'Offline'}\n` +
+          `• Jadwal: ${booking.date}${booking.time ? ' pukul ' + booking.time : ''}\n` +
           `• Genre: ${booking.genre}\n` +
           `• Estimasi Total: *${formatPrice(booking.total)}*`;
-        if (channel === 'email') {
-          const adminEmail = (state.settings.adminEmail || 'amisofficial26@gmail.com').trim();
-          const subject = `[${brand}] Booking Studio ${booking.code} - ${booking.clientName}`;
-          window.open(`mailto:${encodeURIComponent(adminEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg.replace(/\*/g, ''))}`, '_blank');
-        } else {
-          openStudioWhatsApp(msg);
-        }
+        openStudioWhatsApp(msg);
       }
     }
 
