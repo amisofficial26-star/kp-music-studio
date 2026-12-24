@@ -78,6 +78,11 @@ export default async function handler(req, res) {
       const adminFields = "id,name,slug,description,category,price,file_path,is_active,created_at,updated_at,subtitle,discount_percent,image_url,youtube_preview_url,stereo_price,stereo_download_url,multitrack_price,multitrack_download_url";
       const select = isAdmin ? adminFields : publicFields;
       const activeFilter = "&is_active=eq.true";
+      if (!readToken) {
+        res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+      } else {
+        res.setHeader("Cache-Control", "no-store, private");
+      }
       const response = await fetch(
         `${SUPABASE_URL}/rest/v1/products?select=${select}${activeFilter}&order=created_at.desc`,
         { headers }
