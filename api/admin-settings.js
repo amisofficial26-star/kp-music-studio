@@ -20,12 +20,14 @@ function migrateLegacyBrandValues(value) {
   return value;
 }
 
-function stripPrivateFields(value) {
+function stripPrivateFields(value, includePrivateRecords = false) {
   const output = JSON.parse(JSON.stringify(value));
-  delete output.orders;
-  delete output.productOrders;
-  delete output.bookings;
-  delete output.customers;
+  if (!includePrivateRecords) {
+    delete output.orders;
+    delete output.productOrders;
+    delete output.bookings;
+    delete output.customers;
+  }
   if (output.settings) {
     delete output.settings.adminPassHash;
     delete output.settings.adminPasscode;
@@ -160,14 +162,43 @@ export default async function handler(req, res) {
         }
       }
 
-      // Migrasikan teks brand lama tanpa membocorkan data pelanggan.
-      const publicSettings = savedSettings && typeof savedSettings === "object"
-        ? stripPrivateFields(savedSettings)
+      // Hanya sesi admin tervalidasi yang boleh menerima riwayat pesanan/booking.
+      let isAdminRequest = false;
+      const readToken = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+      if (readToken) {
+        try {
+          const readAuth = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${readToken}`
+            }
+          });
+          if (readAuth.ok) {
+            const readUser = await readAuth.json();
+            const readProfile = await fetch(
+              `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(readUser.id)}&select=is_admin`,
+              {
+                headers: {
+                  apikey: SUPABASE_ANON_KEY,
+                  Authorization: `Bearer ${readToken}`
+                }
+              }
+            );
+            const readProfiles = readProfile.ok ? await readProfile.json() : [];
+            isAdminRequest = readProfiles[0]?.is_admin === true;
+          }
+        } catch (readAuthError) {
+          console.error("Optional admin read authorization failed:", readAuthError);
+        }
+      }
+
+      const responseSettings = savedSettings && typeof savedSettings === "object"
+        ? stripPrivateFields(savedSettings, isAdminRequest)
         : null;
 
       return res.status(200).json({
         ok: true,
-        settings: publicSettings
+        settings: responseSettings
       });
     }
 
@@ -264,11 +295,25 @@ export default async function handler(req, res) {
       }
     };
 
-    // Data privat dipertahankan jika tidak disertakan dalam payload.
+    // Gabungkan rekaman berdasarkan ID/kode supaya penyimpanan pengaturan
+    // dari perangkat baru tidak menghapus booking/pesanan yang sudah ada.
     for (const key of ["orders", "productOrders", "bookings", "customers"]) {
-      if (payload[key] === undefined && existing[key] !== undefined) {
-        mergedPayload[key] = existing[key];
+      const oldItems = Array.isArray(existing[key]) ? existing[key] : [];
+      const newItems = Array.isArray(migratedPayload[key]) ? migratedPayload[key] : [];
+      if (payload[key] === undefined) {
+        if (oldItems.length) mergedPayload[key] = oldItems;
+        continue;
       }
+      const mergedItems = new Map();
+      for (const item of oldItems) {
+        const id = item?.id || item?.code || item?.order_number || JSON.stringify(item);
+        mergedItems.set(String(id), item);
+      }
+      for (const item of newItems) {
+        const id = item?.id || item?.code || item?.order_number || JSON.stringify(item);
+        mergedItems.set(String(id), { ...(mergedItems.get(String(id)) || {}), ...item });
+      }
+      mergedPayload[key] = Array.from(mergedItems.values());
     }
     if (mergedPayload.settings) {
       delete mergedPayload.settings.adminPassHash;
