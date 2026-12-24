@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   try {
     // Backup dapat berisi data pelanggan; GET dan PUT hanya untuk Admin.
     if (req.method === "GET") {
-      const token = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+      const token = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
       if (!token) {
         return res.status(401).json({ ok: false, message: "Silakan login terlebih dahulu" });
       }
