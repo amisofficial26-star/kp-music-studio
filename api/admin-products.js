@@ -36,10 +36,45 @@ export default async function handler(req, res) {
   };
 
   try {
-    // PUBLIC: mengambil produk aktif untuk katalog website
+    // GET: katalog publik hanya menerima metadata dan harga.
+    // Sesi admin tervalidasi boleh menerima URL unduhan untuk pengelolaan produk.
     if (req.method === "GET") {
+      let isAdmin = false;
+      const readToken = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+
+      if (readToken) {
+        try {
+          const readAuth = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+            headers: {
+              apikey: SUPABASE_ANON_KEY,
+              Authorization: `Bearer ${readToken}`
+            }
+          });
+
+          if (readAuth.ok) {
+            const readUser = await readAuth.json();
+            const profileResponse = await fetch(
+              `${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(readUser.id)}&select=is_admin`,
+              {
+                headers: {
+                  apikey: SUPABASE_ANON_KEY,
+                  Authorization: `Bearer ${readToken}`
+                }
+              }
+            );
+            const profiles = profileResponse.ok ? await profileResponse.json() : [];
+            isAdmin = profiles[0]?.is_admin === true;
+          }
+        } catch (authError) {
+          console.error("Admin product read authorization failed:", authError);
+        }
+      }
+
+      const publicFields = "id,name,slug,description,category,price,is_active,subtitle,discount_percent,image_url,youtube_preview_url,stereo_price,multitrack_price";
+      const select = isAdmin ? "*" : publicFields;
+      const activeFilter = isAdmin ? "" : "&is_active=eq.true";
       const response = await fetch(
-        `${SUPABASE_URL}/rest/v1/products?select=*&is_active=eq.true&order=created_at.desc`,
+        `${SUPABASE_URL}/rest/v1/products?select=${select}${activeFilter}&order=created_at.desc`,
         { headers }
       );
 
@@ -47,7 +82,8 @@ export default async function handler(req, res) {
 
       return res.status(response.ok ? 200 : 500).json({
         ok: response.ok,
-        products
+        products: response.ok ? products : [],
+        message: response.ok ? undefined : "Gagal membaca produk dari Supabase"
       });
     }
 
