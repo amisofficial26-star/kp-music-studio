@@ -140,10 +140,65 @@ export default async function handler(req, res) {
       return res.status(500).json({ ok: false, message: "Booking gagal disimpan ke database" });
     }
 
+    let emailSent = false;
+    const resendApiKey = process.env.RESEND_API_KEY;
+    const adminEmail = process.env.ADMIN_NOTIFICATION_EMAIL || "amisofficial26@gmail.com";
+
+    if (resendApiKey) {
+      try {
+        const formatRupiah = value => "Rp " + Number(value || 0).toLocaleString("id-ID");
+        const safe = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[char]);
+        const emailResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            from: "KP MUSIC STUDIO <onboarding@resend.dev>",
+            to: [adminEmail],
+            subject: `[KP MUSIC STUDIO] Booking Studio Baru - ${booking.code}`,
+            html: `
+              <h2>Booking Studio Baru</h2>
+              <p>Ada klien baru yang mengirim booking melalui website KP MUSIC STUDIO.</p>
+              <p><b>Kode Booking:</b> ${safe(booking.code)}</p>
+              <p><b>Nama Klien / Band:</b> ${safe(booking.clientName)}</p>
+              <p><b>WhatsApp:</b> ${safe(booking.clientWa)}</p>
+              <p><b>Paket:</b> ${safe(booking.packageName)}</p>
+              <p><b>Format:</b> ${safe(booking.formation)} — ${booking.songs} lagu</p>
+              <p><b>Layanan:</b> ${booking.serviceMode === "online" ? "Online" : "Offline"}</p>
+              <p><b>Tanggal:</b> ${safe(booking.date)} ${safe(booking.time)}</p>
+              <p><b>Genre:</b> ${safe(booking.genre)}</p>
+              <p><b>Estimasi Total:</b> ${formatRupiah(booking.total)}</p>
+              <p><b>DP Wajib:</b> ${formatRupiah(booking.dpRequired)}</p>
+              <p><b>Status:</b> ${safe(booking.status)}</p>
+              <p><b>Catatan:</b> ${safe(booking.notes)}</p>
+              <hr><p>Silakan buka Portal Admin untuk meninjau dan mengonfirmasi booking ini.</p>
+            `
+          })
+        });
+        const emailResult = await emailResponse.json().catch(() => ({}));
+        if (!emailResponse.ok) {
+          console.error("Resend booking email error:", emailResult);
+        } else {
+          emailSent = true;
+        }
+      } catch (emailError) {
+        console.error("Booking email error:", emailError);
+      }
+    } else {
+      console.error("RESEND_API_KEY belum tersedia; booking email tidak dikirim.");
+    }
+
     return res.status(201).json({
       ok: true,
       booking,
-      message: "Booking berhasil disimpan"
+      emailSent,
+      message: emailSent
+        ? "Booking berhasil disimpan dan email Admin terkirim"
+        : "Booking berhasil disimpan, tetapi email Admin belum terkirim"
     });
   } catch (error) {
     console.error("Create booking API:", error);
