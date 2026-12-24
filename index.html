@@ -3011,6 +3011,44 @@ async function forcePushCloudSync() {
     }
 
 
+// Bridge untuk memuat dan menerapkan pengaturan studio dari Supabase.
+window.getLocalStudioState = function () {
+  return state;
+};
+
+window.applyRemoteStudioState = function (remoteData) {
+  if (!remoteData || typeof remoteData !== 'object' || Array.isArray(remoteData)) return;
+
+  const mergedSettings = {
+    ...state.settings,
+    ...(remoteData.settings || {})
+  };
+
+  delete mergedSettings.jsonBinKey;
+  delete mergedSettings.jsonBinId;
+  delete mergedSettings.adminPasscode;
+
+  mergedSettings.brandName =
+    migrateLegacyBrandText(mergedSettings.brandName) || 'KP MUSIC STUDIO';
+  mergedSettings.danaNumber = migrateLegacyBrandText(mergedSettings.danaNumber);
+  mergedSettings.bankInfo = migrateLegacyBrandText(mergedSettings.bankInfo);
+
+  // Produk dan pesanan tetap dikelola melalui tabel/API masing-masing.
+  const currentProducts = state.products;
+  const currentOrders = state.orders;
+
+  state = {
+    ...state,
+    ...remoteData,
+    settings: mergedSettings,
+    products: currentProducts,
+    orders: currentOrders
+  };
+
+  saveStudioState(true);
+  applyAllUIUpdates();
+};
+
 window.addEventListener('DOMContentLoaded', async () => {
   const badge = document.getElementById('cloudSyncBadge');
 
@@ -3054,6 +3092,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   }
 });
 
-
+</script>
 </body>
 </html>
