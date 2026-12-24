@@ -79,10 +79,21 @@ export default async function handler(req, res) {
       );
 
       const products = await response.json();
+      const safeProducts = response.ok && Array.isArray(products)
+        ? products.map(product => ({
+            ...product,
+            // Gambar lama berbentuk Base64 membuat respons sangat besar.
+            // Gambar baru harus berupa URL Supabase Storage.
+            image_url: typeof product.image_url === "string" &&
+              /^data:image\\//i.test(product.image_url)
+                ? null
+                : product.image_url
+          }))
+        : [];
 
       return res.status(response.ok ? 200 : 500).json({
         ok: response.ok,
-        products: response.ok ? products : [],
+        products: safeProducts,
         message: response.ok ? undefined : "Gagal membaca produk dari Supabase"
       });
     }
