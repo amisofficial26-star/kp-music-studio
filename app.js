@@ -1454,10 +1454,36 @@ async function saveAdminProduct(e) {
       if (pctEl) pctEl.textContent = dpPct;
     }
 
+    function updateBookingMode() {
+      const mode = document.getElementById('bookServiceMode')?.value || 'offline';
+      const dateLabel = document.getElementById('bookDateLabel');
+      const dateHelp = document.getElementById('bookDateHelp');
+      const timeField = document.getElementById('bookTimeField');
+      const timeInput = document.getElementById('bookTime');
+      const notesInput = document.getElementById('bookNotes');
+      const online = mode === 'online';
+
+      if (dateLabel) dateLabel.textContent = online ? 'Tanggal Mulai Pengerjaan *' : 'Tanggal Rencana Sesi *';
+      if (dateHelp) dateHelp.textContent = online
+        ? 'Perkiraan tanggal mulai pengerjaan setelah file dan DP diterima. Tanggal final dikonfirmasi Admin.'
+        : 'Tanggal pilihan Anda untuk datang ke studio; jadwal final dikonfirmasi Admin.';
+      if (timeField) timeField.classList.toggle('hidden', online);
+      if (timeInput) {
+        timeInput.required = !online;
+        if (online) timeInput.value = '';
+        else if (!timeInput.value) timeInput.value = '13:00';
+      }
+      if (notesInput) notesInput.placeholder = online
+        ? 'Tempel link folder Google Drive berisi file vokal/instrumen, demo referensi, tempo (BPM), nada dasar, dan catatan pengerjaan...'
+        : 'Tulis konsep lagu atau link demo Google Drive...';
+    }
+
     async function submitStudioBooking(e) {
       e.preventDefault();
 
+      const serviceMode = document.getElementById('bookServiceMode')?.value || 'offline';
       const payload = {
+        serviceMode,
         packageId: document.getElementById('bookPackageSelect').value,
         formation: document.getElementById('bookFormationSelect').value,
         songs: Math.max(1, Number(document.getElementById('bookSongCount').value || 1)),
@@ -1465,12 +1491,14 @@ async function saveAdminProduct(e) {
         clientWa: document.getElementById('bookClientWa').value.trim(),
         genre: document.getElementById('bookGenre').value.trim(),
         date: document.getElementById('bookDate').value,
-        time: document.getElementById('bookTime').value,
+        time: serviceMode === 'online' ? '' : document.getElementById('bookTime').value,
         notes: document.getElementById('bookNotes').value.trim()
       };
 
-      if (!payload.clientName || !payload.clientWa || !payload.packageId || !payload.date || !payload.time) {
-        showToast('Lengkapi nama, WhatsApp, paket, tanggal, dan jam booking.');
+      if (!payload.clientName || !payload.clientWa || !payload.packageId || !payload.date || (serviceMode === 'offline' && !payload.time)) {
+        showToast(serviceMode === 'online'
+          ? 'Lengkapi nama, WhatsApp, paket, dan tanggal mulai pengerjaan.'
+          : 'Lengkapi nama, WhatsApp, paket, tanggal, dan jam booking.');
         return;
       }
 
@@ -1647,7 +1675,7 @@ async function lookupClientCode() {
           <span class="px-2.5 py-1 rounded-full bg-champagne/20 text-champagne text-[11px] font-bold">${escapeHtml(booking.status)}</span>
         </div>
         <p class="text-xs text-gray-300">${escapeHtml(booking.packageName)} (${escapeHtml(booking.formation)}, ${Number(booking.songs || 0)} lagu)</p>
-        <p class="text-xs text-gray-400">Jadwal: ${escapeHtml(booking.date)} pukul ${escapeHtml(booking.time)} • Genre: ${escapeHtml(booking.genre)}</p>
+        <p class="text-xs text-gray-400">Layanan: ${booking.serviceMode === 'online' ? 'Online / Jarak Jauh' : 'Offline / Datang ke Studio'} • ${booking.serviceMode === 'online' ? 'Mulai pengerjaan: ' : 'Tanggal sesi: '}${escapeHtml(booking.date)}${booking.time ? ' pukul ' + escapeHtml(booking.time) : ''} • Genre: ${escapeHtml(booking.genre)}</p>
         ${
           booking.rawDriveUrl
             ? `<a href="${escapeHtml(safeExternalUrl(booking.rawDriveUrl))}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-emerald-400 text-obsidian text-xs font-extrabold">Download Hasil Raw Google Drive →</a>`
@@ -1872,7 +1900,7 @@ async function verifyAdminLogin(e) {
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <p class="font-bold text-sm text-white">${escapeHtml(b.code)} — ${escapeHtml(b.clientName)} (${escapeHtml(b.clientWa)})</p>
-                <p class="text-xs text-gray-400">${escapeHtml(b.packageName)} • ${escapeHtml(b.date)} ${escapeHtml(b.time)} • ${Number(b.songs || 0)} Lagu</p>
+                <p class="text-xs text-gray-400">${escapeHtml(b.packageName)} • ${b.serviceMode === 'online' ? 'Online • Mulai: ' : 'Offline • Sesi: '}${escapeHtml(b.date)}${b.time ? ' ' + escapeHtml(b.time) : ''} • ${Number(b.songs || 0)} Lagu</p>
               </div>
               <select onchange="updateBookingStatus(${idx}, this.value)" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white">
                 <option ${b.status === 'Menunggu Konfirmasi DP' ? 'selected' : ''}>Menunggu Konfirmasi DP</option>
@@ -2455,6 +2483,7 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // Render data lokal lebih dulu agar halaman langsung terasa siap.
   applyAllUIUpdates();
+  updateBookingMode();
   navigateTo('home');
 
   // Muat pengaturan dan katalog bersamaan tanpa menahan tampilan awal.
