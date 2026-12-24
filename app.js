@@ -511,7 +511,7 @@ async function saveStudioState(skipCloud = false) {
       el.innerHTML = list.map(v => `
         <div class="glass-panel rounded-3xl overflow-hidden border border-white/10">
           <div class="aspect-video bg-black">
-            <iframe class="w-full h-full" src="https://www.youtube.com/embed/${v.youtubeId}" title="${v.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            <iframe loading="lazy" class="w-full h-full" src="https://www.youtube.com/embed/${v.youtubeId}" title="${escapeHtml(v.title)}" referrerpolicy="strict-origin-when-cross-origin" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           </div>
           <div class="p-4">
             <span class="text-[11px] font-bold text-champagne uppercase">${v.genre}</span>
@@ -552,7 +552,7 @@ async function saveStudioState(skipCloud = false) {
 
               <!-- Compact Studio Cover Thumbnail -->
               <div class="relative w-20 h-16 sm:w-24 sm:h-16 rounded-2xl bg-obsidian overflow-hidden border border-white/15 group-hover:border-champagne/50 shrink-0 shadow-md">
-                <img src="${imgSrc}" alt="${p.title}" loading="lazy" decoding="async" onerror="this.src='${getDefaultProductImage(p.category)}'" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                <img src="${imgSrc}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" onerror="this.src='${getDefaultProductImage(p.category)}'" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                 <div class="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition"></div>
                 ${hasReview ? `
                   <span title="Tersedia Video Review YouTube" class="absolute inset-0 flex items-center justify-center">
@@ -928,9 +928,9 @@ async function saveStudioState(skipCloud = false) {
 
       if (method === 'QRIS') {
         const qrisHtml = state.settings.qrisImageUrl
-          ? `<img src="${state.settings.qrisImageUrl}" alt="QRIS Studio" class="w-44 h-44 object-contain rounded-xl bg-white p-2 mx-auto" />`
-          : `<p class="text-[11px] text-amber-300">Barcode QRIS belum diunggah Admin. Silakan transfer via DANA: <strong>${state.settings.danaNumber}</strong></p>`;
-        box.innerHTML = `<p class="font-semibold text-white">Scan QRIS Studio di bawah ini:</p>${qrisHtml}`;
+          ? `<img src="${state.settings.qrisImageUrl}" alt="Barcode QRIS KP Music Studio" class="qris-scan-image" decoding="async" />`
+          : `<p class="text-[11px] text-amber-300">Barcode QRIS belum diunggah Admin. Silakan transfer via DANA: <strong>${escapeHtml(state.settings.danaNumber)}</strong></p>`;
+        box.innerHTML = `<p class="font-semibold text-white">Scan QRIS Studio di bawah ini:</p>${qrisHtml}${state.settings.qrisImageUrl ? '<p class="qris-scan-hint">Tampilkan barcode ini dengan terang dan pindai menggunakan aplikasi pembayaran di perangkat lain.</p>' : ''}`;
       } else if (method === 'DANA') {
         box.innerHTML = `<p>Transfer ke Akun DANA Studio:</p><p class="font-bold text-champagne-light text-sm">${state.settings.danaNumber}</p>`;
       } else {
@@ -1242,7 +1242,7 @@ async function fetchAdminOrders() {
         return `
           <div class="bg-charcoal border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <img src="${thumb}" alt="${p.title}" onerror="this.src='${getDefaultProductImage(p.category)}'" class="w-16 h-12 rounded-xl object-cover border border-white/15 shrink-0" />
+              <img src="${thumb}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" onerror="this.src='${getDefaultProductImage(p.category)}'" class="w-16 h-12 rounded-xl object-cover border border-white/15 shrink-0" />
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-[10px] font-bold uppercase text-champagne">${p.category === 'sequencer' ? 'Sequencer WAV' : 'Plugin & Software'}</span>
@@ -1984,15 +1984,68 @@ async function toggleOrderApproval(idx) {
       showToast('Link Google Drive hasil raw berhasil disimpan.');
     }
 
+
+    async function updateAdminPackage(idx, field, value) {
+      const pkg = state.packages[idx];
+      if (!pkg || !['name', 'bandPrice', 'vocalPrice', 'description'].includes(field)) return;
+      const previousValue = pkg[field];
+
+      if (field === 'bandPrice' || field === 'vocalPrice') {
+        const parsed = Number(value);
+        if (!Number.isFinite(parsed) || parsed < 0) {
+          showToast('Harga harus berupa angka nol atau lebih.');
+          renderAdminPackages();
+          return;
+        }
+        pkg[field] = Math.round(parsed);
+      } else {
+        pkg[field] = String(value || '').trim();
+      }
+
+      const saved = await saveStudioState(false);
+      if (!saved) {
+        pkg[field] = previousValue;
+        renderAdminPackages();
+        renderBookingPackages();
+        showToast('Paket gagal disimpan. Perubahan dikembalikan.');
+        return;
+      }
+      renderBookingPackages();
+      showToast('Paket rekaman berhasil disimpan.');
+    }
+
     function renderAdminPackages() {
       const list = document.getElementById('adminPackagesList');
       if (!list) return;
       list.innerHTML = state.packages.map((pkg, idx) => `
-        <div class="bg-charcoal border border-white/10 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input type="text" value="${pkg.name}" onchange="state.packages[${idx}].name = this.value; saveStudioState(); renderBookingPackages();" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
-          <input type="number" value="${pkg.bandPrice}" onchange="state.packages[${idx}].bandPrice = Number(this.value); saveStudioState(); renderBookingPackages();" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
-          <input type="number" value="${pkg.vocalPrice}" onchange="state.packages[${idx}].vocalPrice = Number(this.value); saveStudioState(); renderBookingPackages();" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
-        </div>
+        <section class="bg-charcoal border border-white/10 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-3">
+            <h3 class="font-display font-bold text-sm text-champagne-light">Paket Rekaman ${idx + 1}</h3>
+            <span class="text-[10px] text-gray-400">Harga dihitung per lagu</span>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-200 mb-1.5">Nama paket</label>
+            <input type="text" value="${escapeHtml(pkg.name || '')}" aria-label="Nama paket ${idx + 1}" onchange="updateAdminPackage(${idx}, 'name', this.value)" class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white" placeholder="Contoh: Paket Raw Recording" />
+            <p class="text-[11px] text-gray-500 mt-1">Nama ini tampil pada kartu paket dan pilihan formulir booking pembeli.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-200 mb-1.5">Harga Full Band (Rp / lagu)</label>
+              <input type="number" min="0" step="1000" inputmode="numeric" value="${Number(pkg.bandPrice) || 0}" aria-label="Harga Full Band paket ${idx + 1}" onchange="updateAdminPackage(${idx}, 'bandPrice', this.value)" class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white" />
+              <p class="text-[11px] text-gray-500 mt-1">Untuk band lengkap dengan beberapa instrumen.</p>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-200 mb-1.5">Harga Vokal + 1 Instrumen (Rp / lagu)</label>
+              <input type="number" min="0" step="1000" inputmode="numeric" value="${Number(pkg.vocalPrice) || 0}" aria-label="Harga Vokal plus satu instrumen paket ${idx + 1}" onchange="updateAdminPackage(${idx}, 'vocalPrice', this.value)" class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white" />
+              <p class="text-[11px] text-gray-500 mt-1">Untuk vokal dengan satu instrumen pendamping.</p>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-200 mb-1.5">Deskripsi dan layanan yang termasuk</label>
+            <textarea rows="3" aria-label="Deskripsi paket ${idx + 1}" onchange="updateAdminPackage(${idx}, 'description', this.value)" class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-2.5 text-sm text-white leading-relaxed" placeholder="Jelaskan proses, layanan, dan hasil yang diterima pelanggan...">${escapeHtml(pkg.description || '')}</textarea>
+            <p class="text-[11px] text-gray-500 mt-1">Teks ini terlihat oleh pembeli di kartu paket Booking Studio.</p>
+          </div>
+        </section>
       `).join('');
     }
 
