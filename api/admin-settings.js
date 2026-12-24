@@ -3,6 +3,38 @@ const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY;
 
+function migrateLegacyBrandValues(value) {
+  if (typeof value === "string") {
+    return value
+      .replace(/SENAVORA MUSICWORKS/gi, "KP MUSIC STUDIO")
+      .replace(/SENAVORA/gi, "KP MUSIC STUDIO");
+  }
+  if (Array.isArray(value)) return value.map(migrateLegacyBrandValues);
+  if (value && typeof value === "object") {
+    const output = {};
+    for (const [key, item] of Object.entries(value)) {
+      output[key] = migrateLegacyBrandValues(item);
+    }
+    return output;
+  }
+  return value;
+}
+
+function stripPrivateFields(value) {
+  const output = JSON.parse(JSON.stringify(value));
+  delete output.orders;
+  delete output.productOrders;
+  delete output.bookings;
+  delete output.customers;
+  if (output.settings) {
+    delete output.settings.adminPassHash;
+    delete output.settings.adminPasscode;
+    delete output.settings.jsonBinKey;
+    delete output.settings.jsonBinId;
+  }
+  return output;
+}
+
 export default async function handler(req, res) {
   if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SECRET_KEY) {
     return res.status(500).json({
@@ -85,21 +117,10 @@ export default async function handler(req, res) {
         }
       }
 
-      // Jangan kirim riwayat pesanan, booking, atau data pelanggan ke endpoint publik.
-      let publicSettings = savedSettings;
-      if (publicSettings && typeof publicSettings === "object") {
-        publicSettings = JSON.parse(JSON.stringify(publicSettings));
-        delete publicSettings.orders;
-        delete publicSettings.productOrders;
-        delete publicSettings.bookings;
-        delete publicSettings.customers;
-        if (publicSettings.settings) {
-          delete publicSettings.settings.adminPassHash;
-          delete publicSettings.settings.adminPasscode;
-          delete publicSettings.settings.jsonBinKey;
-          delete publicSettings.settings.jsonBinId;
-        }
-      }
+      // Migrasikan teks brand lama tanpa membocorkan data pelanggan.
+      const publicSettings = savedSettings && typeof savedSettings === "object"
+        ? stripPrivateFields(migrateLegacyBrandValues(savedSettings))
+        : null;
 
       return res.status(200).json({
         ok: true,
@@ -176,6 +197,42 @@ export default async function handler(req, res) {
       });
     }
 
+    // Ambil nilai lama dahulu agar backup booking/pesanan yang tidak dikirim
+    // oleh browser tidak terhapus ketika pengaturan umum disimpan.
+    const existingResponse = await fetch(
+      `${SUPABASE_URL}/rest/v1/studio_settings?setting_key=eq.main&select=setting_value&limit=1`,
+      { headers: dbHeaders }
+    );
+    if (!existingResponse.ok) {
+      return res.status(500).json({
+        ok: false,
+        message: "Gagal membaca data lama sebelum menyimpan"
+      });
+    }
+    const existingRows = await existingResponse.json();
+    const existing = existingRows[0]?.setting_value || {};
+    const mergedPayload = {
+      ...existing,
+      ...migrateLegacyBrandValues(payload),
+      settings: {
+        ...(existing.settings || {}),
+        ...(payload.settings || {})
+      }
+    };
+
+    // Data privat dipertahankan jika tidak disertakan dalam payload.
+    for (const key of ["orders", "productOrders", "bookings", "customers"]) {
+      if (payload[key] === undefined && existing[key] !== undefined) {
+        mergedPayload[key] = existing[key];
+      }
+    }
+    if (mergedPayload.settings) {
+      delete mergedPayload.settings.adminPassHash;
+      delete mergedPayload.settings.adminPasscode;
+      delete mergedPayload.settings.jsonBinKey;
+      delete mergedPayload.settings.jsonBinId;
+    }
+
     const saveResponse = await fetch(
       `${SUPABASE_URL}/rest/v1/studio_settings?on_conflict=setting_key`,
       {
@@ -186,7 +243,7 @@ export default async function handler(req, res) {
         },
         body: JSON.stringify({
           setting_key: "main",
-          setting_value: payload,
+          setting_value: mergedPayload,
           updated_at: new Date().toISOString()
         })
       }
@@ -205,7 +262,7 @@ export default async function handler(req, res) {
     return res.status(200).json({
       ok: true,
       message: "Pengaturan berhasil disimpan",
-      settings: result[0]?.setting_value || payload
+      settings: stripPrivateFields(result[0]?.setting_value || mergedPayload)
     });
 
   } catch (error) {
