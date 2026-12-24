@@ -922,20 +922,19 @@ async function saveStudioState(skipCloud = false) {
     }
 
     function updateCheckoutPaymentBox() {
-      const method = document.getElementById('checkoutPaymentMethod')?.value || 'QRIS';
       const box = document.getElementById('checkoutPaymentDetails');
       if (!box) return;
 
-      if (method === 'QRIS') {
-        const qrisHtml = state.settings.qrisImageUrl
-          ? `<img src="${state.settings.qrisImageUrl}" alt="Barcode QRIS KP Music Studio" class="qris-scan-image" decoding="async" />`
-          : `<p class="text-[11px] text-amber-300">Barcode QRIS belum diunggah Admin. Silakan transfer via DANA: <strong>${escapeHtml(state.settings.danaNumber)}</strong></p>`;
-        box.innerHTML = `<p class="font-semibold text-white">Scan QRIS Studio di bawah ini:</p>${qrisHtml}${state.settings.qrisImageUrl ? '<p class="qris-scan-hint">Tampilkan barcode ini dengan terang dan pindai menggunakan aplikasi pembayaran di perangkat lain.</p>' : ''}`;
-      } else if (method === 'DANA') {
-        box.innerHTML = `<p>Transfer ke Akun DANA Studio:</p><p class="font-bold text-champagne-light text-sm">${state.settings.danaNumber}</p>`;
-      } else {
-        box.innerHTML = `<p>Transfer Bank Studio:</p><p class="font-bold text-champagne-light text-sm">${state.settings.bankInfo}</p>`;
-      }
+      const total = cart.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+      const amountHtml = `<div class="rounded-xl border border-champagne/40 bg-black/25 px-3 py-3 mb-3">
+        <p class="text-[10px] uppercase tracking-wider text-gray-400">Nominal yang harus dibayar</p>
+        <p class="text-2xl font-extrabold text-champagne-light mt-1">${formatPrice(total)}</p>
+        <p class="text-[10px] text-gray-400 mt-1">Bayar sesuai nominal total pesanan.</p>
+      </div>`;
+      const qrisHtml = state.settings.qrisImageUrl
+        ? `<img src="${state.settings.qrisImageUrl}" alt="Barcode QRIS KP Music Studio" class="qris-scan-image" decoding="async" />`
+        : `<p class="text-[11px] text-amber-300">Barcode QRIS belum diunggah Admin. Silakan hubungi Admin sebelum membayar.</p>`;
+      box.innerHTML = `${amountHtml}<p class="font-semibold text-white">Scan QRIS KP MUSIC STUDIO:</p>${qrisHtml}${state.settings.qrisImageUrl ? '<p class="qris-scan-hint">Pindai QRIS menggunakan aplikasi pembayaran. Setelah membayar, tekan tombol konfirmasi. Pesanan akan menunggu verifikasi Admin.</p>' : ''}`;
     }
 
    
