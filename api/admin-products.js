@@ -72,7 +72,7 @@ export default async function handler(req, res) {
 
       const publicFields = "id,name,slug,description,category,price,is_active,subtitle,discount_percent,image_url,youtube_preview_url,stereo_price,multitrack_price";
       const select = isAdmin ? "*" : publicFields;
-      const activeFilter = isAdmin ? "" : "&is_active=eq.true";
+      const activeFilter = "&is_active=eq.true";
       const response = await fetch(
         `${SUPABASE_URL}/rest/v1/products?select=${select}${activeFilter}&order=created_at.desc`,
         { headers }
