@@ -2563,7 +2563,7 @@ async function lookupClientCode() {
           <span class="font-display font-extrabold text-base text-white">${escapeHtml(booking.code)} — ${escapeHtml(booking.clientName)}</span>
           <span class="px-2.5 py-1 rounded-full bg-champagne/20 text-champagne text-[11px] font-bold">${escapeHtml(booking.status)}</span>
         </div>
-        <p class="text-xs text-gray-300">${booking.packageName} (${booking.formation}, ${booking.songs} lagu)</p>
+        <p class="text-xs text-gray-300">${escapeHtml(booking.packageName)} (${escapeHtml(booking.formation)}, ${Number(booking.songs || 0)} lagu)</p>
         <p class="text-xs text-gray-400">Jadwal: ${escapeHtml(booking.date)} pukul ${escapeHtml(booking.time)} • Genre: ${escapeHtml(booking.genre)}</p>
         ${
           booking.rawDriveUrl
