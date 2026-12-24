@@ -66,6 +66,46 @@
     ::-webkit-scrollbar-track { background: #0B0B0F; }
     ::-webkit-scrollbar-thumb { background: #272936; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+    /* Reliable dark studio form controls: independent of Tailwind CDN generation */
+    :root { color-scheme: dark; }
+    html, body { background-color: #0B0B0F; color: #F3F4F6; }
+    input:not([type="checkbox"]):not([type="radio"]),
+    select, textarea {
+      background-color: #191B24 !important;
+      color: #F3F4F6 !important;
+      border-color: rgba(255,255,255,.18) !important;
+      caret-color: #D4AF37;
+      -webkit-text-fill-color: #F3F4F6;
+    }
+    input::placeholder, textarea::placeholder {
+      color: #9CA3AF !important;
+      opacity: 1;
+      -webkit-text-fill-color: #9CA3AF;
+    }
+    select option {
+      background-color: #191B24;
+      color: #F3F4F6;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 1px solid rgba(212,175,55,.65);
+      border-color: #D4AF37 !important;
+    }
+    #currencySelector { background-color: #191B24 !important; color: #F3F4F6 !important; }
+    #portalCodeInput, #storeSearchInput,
+    #bookClientName, #bookClientWa, #bookPackageSelect,
+    #bookFormationSelect, #bookSongCount, #bookGenre,
+    #bookDate, #bookTime, #bookNotes,
+    #setBrandName, #setTagline, #setLogoUrl, #setHeroTitle,
+    #setHeroSubtitle, #setHeroBgUrl, #setWaNumber, #setDanaNumber,
+    #setBankInfo, #setDpPercent, #setAdminEmail,
+    #prodTitle, #prodCategory, #prodMeta, #prodDiscount,
+    #prodImageUrl, #prodYoutubeUrl, #prodPrice1, #prodDrive1,
+    #prodPrice2, #prodDrive2, #prodDesc,
+    #checkoutPaymentMethod, #checkoutBuyerName, #checkoutBuyerWa,
+    #adminLoginEmailInput, #adminLoginPassInput {
+      background-color: #191B24 !important;
+      color: #F3F4F6 !important;
+    }
   </style>
 </head>
   
