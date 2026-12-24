@@ -4,11 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KP MUSIC STUDIO — Music • Audio • Production • Recording</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="preconnect" href="https://cdn.tailwindcss.com" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fkmgojkylazvjdufcqkc.supabase.co" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   <script>
     tailwind.config = {
       theme: {
@@ -1491,7 +1496,7 @@ async function saveStudioState(skipCloud = false) {
 
               <!-- Compact Studio Cover Thumbnail -->
               <div class="relative w-20 h-16 sm:w-24 sm:h-16 rounded-2xl bg-obsidian overflow-hidden border border-white/15 group-hover:border-champagne/50 shrink-0 shadow-md">
-                <img src="${imgSrc}" alt="${p.title}" onerror="this.src='${getDefaultProductImage(p.category)}'" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                <img src="${imgSrc}" alt="${p.title}" loading="lazy" decoding="async" onerror="this.src='${getDefaultProductImage(p.category)}'" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                 <div class="absolute inset-0 bg-black/25 group-hover:bg-black/10 transition"></div>
                 ${hasReview ? `
                   <span title="Tersedia Video Review YouTube" class="absolute inset-0 flex items-center justify-center">
@@ -2747,8 +2752,11 @@ async function verifyAdminLogin(e) {
 
   isAdminUnlocked = true;
   closeAdminLoginModal();
-  renderAdminAll();
   navigateTo('admin');
+  showToast('Memuat katalog dan migrasi gambar produk lama...');
+  await fetchAdminProducts();
+  renderAdminAll();
+  applyAllUIUpdates();
   showToast('Selamat datang di Portal Admin!');
 }
 
@@ -3301,50 +3309,33 @@ window.applyRemoteStudioState = function (remoteData) {
 window.addEventListener('DOMContentLoaded', async () => {
   const badge = document.getElementById('cloudSyncBadge');
 
-  try {
-    const { data: { session: adminSession } } =
-      await supabaseClient.auth.getSession();
-
-    const response = await fetch('/api/admin-settings', {
-      method: 'GET',
-      cache: 'no-store',
-      headers: adminSession?.access_token
-        ? { 'Authorization': `Bearer ${adminSession.access_token}` }
-        : {}
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.ok) {
-      throw new Error(result.message || 'Gagal memuat pengaturan.');
-    }
-
-    if (
-      result.settings &&
-      typeof window.applyRemoteStudioState === 'function'
-    ) {
-      window.applyRemoteStudioState(result.settings);
-    }
-
-    if (badge) {
-      badge.textContent = '☁️ Supabase Live (Tersinkron)';
-    }
-  } catch (error) {
-    console.error('Gagal memuat pengaturan Supabase:', error);
-
-    if (badge) {
-      badge.textContent = '⚠️ Gagal Memuat Supabase';
-    }
-  }
-
+  // Render data lokal lebih dulu agar halaman langsung terasa siap.
   applyAllUIUpdates();
   navigateTo('home');
 
-  const productsLoaded = await fetchAdminProducts();
+  // Muat pengaturan dan katalog bersamaan tanpa menahan tampilan awal.
+  const settingsTask = (async () => {
+    try {
+      const { data: { session: adminSession } } = await supabaseClient.auth.getSession();
+      const response = await fetch('/api/admin-settings', {
+        method: 'GET',
+        cache: 'default',
+        headers: adminSession?.access_token ? { 'Authorization': 'Bearer ' + adminSession.access_token } : {}
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.message || 'Gagal memuat pengaturan.');
+      if (result.settings && typeof window.applyRemoteStudioState === 'function') window.applyRemoteStudioState(result.settings);
+      if (badge) badge.textContent = '☁️ Supabase Live (Tersinkron)';
+    } catch (error) {
+      console.error('Gagal memuat pengaturan Supabase:', error);
+      if (badge) badge.textContent = '⚠️ Gagal Memuat Supabase';
+    }
+  })();
 
-  if (productsLoaded) {
-    applyAllUIUpdates();
-  }
+  const productsTask = fetchAdminProducts().then(loaded => {
+    if (loaded) applyAllUIUpdates();
+  });
+  await Promise.allSettled([settingsTask, productsTask]);
 });
 
 </script>
