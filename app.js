@@ -2690,6 +2690,17 @@ window.addEventListener('DOMContentLoaded', async () => {
   updateBookingMode();
   navigateTo('home');
 
+  // Buka bagian website yang diminta dari halaman SEO agar CTA langsung menuju layanan terkait.
+  const requestedPage = new URLSearchParams(window.location.search).get('halaman');
+  const allowedLandingPages = ['home', 'services', 'portfolio', 'store', 'booking', 'faq'];
+  if (requestedPage && allowedLandingPages.includes(requestedPage)) {
+    navigateTo(requestedPage);
+    if (requestedPage === 'store') {
+      const requestedFilter = new URLSearchParams(window.location.search).get('kategori');
+      if (requestedFilter === 'sequencer' || requestedFilter === 'plugin') setStoreFilter(requestedFilter);
+    }
+  }
+
   // Muat pengaturan dan katalog bersamaan tanpa menahan tampilan awal.
   const settingsTask = (async () => {
     try {
