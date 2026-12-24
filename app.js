@@ -1218,6 +1218,7 @@ async function submitDigitalOrder(e) {
           ['Pengunjung unik hari ini', summary.visitors || 0],
           ['Kunjungan halaman hari ini', summary.pageViews || 0],
           ['Checkout dimulai', summary.checkouts || 0],
+          ['Booking mulai', summary.bookingStarts || 0],
           ['Booking terkirim', summary.bookings || 0],
           ['Pesanan dibuat', summary.purchases || 0],
           ['Keranjang ditinggalkan*', summary.abandonedCarts || 0],
@@ -1231,7 +1232,7 @@ async function submitDigitalOrder(e) {
         if (sources) sources.innerHTML = renderRows(result.sources);
         if (actions) actions.innerHTML = renderRows(result.actions);
         if (recent) recent.innerHTML = result.recent?.length ? result.recent.map(item => {
-          const label = ({page_view:'Melihat halaman',add_to_cart:'Menambahkan ke keranjang',view_cart:'Membuka keranjang',begin_checkout:'Memulai checkout',purchase_submitted:'Mengirim pesanan',booking_submitted:'Mengirim booking'})[item.event_name] || item.event_name;
+          const label = ({page_view:'Melihat halaman',add_to_cart:'Menambahkan ke keranjang',view_cart:'Membuka keranjang',begin_checkout:'Memulai checkout',purchase_submitted:'Mengirim pesanan',booking_submitted:'Mengirim booking',booking_form_started:'Mulai mengisi booking'})[item.event_name] || item.event_name;
           const who = item.customer_name ? escapeHtml(item.customer_name)+' · '+escapeHtml(item.customer_whatsapp || '') : 'Pengunjung #'+escapeHtml(String(item.visitor_id || '').slice(0,8));
           const detail = item.metadata?.product || item.metadata?.package || item.metadata?.page || item.metadata?.total ? ' · '+escapeHtml(item.metadata.product || item.metadata.package || item.metadata.page || ('Rp '+Number(item.metadata.total || 0).toLocaleString('id-ID'))) : '';
           return '<div class="bg-charcoal border border-white/10 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1"><div><p class="text-xs font-bold text-white">'+who+'</p><p class="text-[11px] text-gray-400">'+escapeHtml(label)+detail+' · '+escapeHtml(item.source || 'direct')+'</p></div><time class="text-[10px] text-gray-500">'+new Date(item.created_at).toLocaleString('id-ID')+'</time></div>';
@@ -2795,6 +2796,20 @@ window.addEventListener('DOMContentLoaded', async () => {
   applyAllUIUpdates();
   updateBookingMode();
   navigateTo('home');
+  const checkoutStartFields = ['checkoutBuyerName', 'checkoutBuyerWa'];
+  checkoutStartFields.forEach(id => document.getElementById(id)?.addEventListener('focus', () => {
+    if (!window.__kpCheckoutStarted) {
+      window.__kpCheckoutStarted = true;
+      trackKpEvent('begin_checkout', { cartCount: cart.length, total: cart.reduce((sum, item) => sum + Number(item.price || 0), 0), items: cart.map(item => ({ product: item.title, variant: item.variantName, price: item.price })) });
+    }
+  }, { once: true }));
+  const bookingStartFields = ['bookClientName', 'bookClientWa', 'bookPackageSelect'];
+  bookingStartFields.forEach(id => document.getElementById(id)?.addEventListener('focus', () => {
+    if (!window.__kpBookingStarted) {
+      window.__kpBookingStarted = true;
+      trackKpEvent('booking_form_started', { page: 'booking' });
+    }
+  }, { once: true }));
 
   // Buka bagian website yang diminta dari halaman SEO agar CTA langsung menuju layanan terkait.
   const requestedPage = new URLSearchParams(window.location.search).get('halaman');
