@@ -2571,6 +2571,32 @@ async function verifyAdminLogin(e) {
     return;
   }
 
+  // Setelah login, ambil data booking/pesanan cadangan melalui endpoint admin privat.
+  try {
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    const privateResponse = await fetch('/api/admin-settings', {
+      method: 'GET',
+      cache: 'no-store',
+      headers: session?.access_token
+        ? { 'Authorization': `Bearer ${session.access_token}` }
+        : {}
+    });
+    const privateResult = await privateResponse.json();
+    if (privateResponse.ok && privateResult.ok && privateResult.settings) {
+      if (Array.isArray(privateResult.settings.orders)) {
+        state.orders = privateResult.settings.orders;
+      }
+      if (Array.isArray(privateResult.settings.bookings)) {
+        state.bookings = privateResult.settings.bookings;
+      }
+      if (Array.isArray(privateResult.settings.productOrders)) {
+        state.productOrders = privateResult.settings.productOrders;
+      }
+    }
+  } catch (privateLoadError) {
+    console.error('Gagal memuat data admin privat:', privateLoadError);
+  }
+
   isAdminUnlocked = true;
   closeAdminLoginModal();
   renderAdminAll();
