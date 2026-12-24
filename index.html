@@ -67,6 +67,14 @@
     ::-webkit-scrollbar-thumb { background: #272936; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
 
+    /* QRIS must remain large enough for reliable phone scanning */
+    #checkoutPaymentDetails { text-align:center; }
+    #checkoutPaymentDetails .qris-scan-image {
+      display:block; width:min(100%, 340px); height:auto; aspect-ratio:1 / 1;
+      object-fit:contain; margin:12px auto 4px; padding:14px; background:#fff;
+      border:1px solid rgba(212,175,55,.45); border-radius:18px;
+    }
+    #checkoutPaymentDetails .qris-scan-hint { color:#D1D5DB; font-size:11px; line-height:1.55; text-align:center; }
     /* KP Studio palette fallback: keep brand colors consistent even when CDN utilities fail */
     :where([class~="bg-obsidian"]) { background-color:#0B0B0F !important; }
     :where([class~="bg-charcoal"]) { background-color:#12131A !important; }
@@ -720,7 +728,8 @@
         <!-- TAB 3: PACKAGES -->
         <div id="adminPanel-packages" class="admin-tab-panel hidden">
           <div class="glass-panel rounded-3xl p-6">
-            <h2 class="font-display font-bold text-lg text-white mb-4">Daftar Paket Rekaman Studio</h2>
+            <h2 class="font-display font-bold text-lg text-white mb-2">Daftar Paket Rekaman Studio</h2>
+            <p class="text-xs text-gray-300 leading-relaxed mb-4">Atur nama paket, harga per lagu, dan deskripsi yang akan dibaca calon pelanggan pada halaman Booking Studio. Harga Full Band berlaku untuk rekaman formasi band lengkap; harga Vokal + 1 Instrumen berlaku untuk vokal dengan satu alat musik pendamping. Perubahan disimpan ke database saat kolom diubah.</p>
             <div id="adminPackagesList" class="space-y-4"></div>
           </div>
         </div>
