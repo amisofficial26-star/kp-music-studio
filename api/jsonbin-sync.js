@@ -1,5 +1,6 @@
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store, private");
   const BIN_ID = process.env.JSONBIN_BIN_ID || "6b1f2b0275de94618d5854b1";
   const ACCESS_KEY = process.env.JSONBIN_ACCESS_KEY;
   const SUPABASE_URL = process.env.SUPABASE_URL;
