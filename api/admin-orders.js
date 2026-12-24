@@ -63,7 +63,7 @@ export default async function handler(req, res) {
       const b = req.body || {};
       const clean = (v, max = 300) => String(v || "").trim().slice(0, max);
       const eventName = clean(b.eventName, 50);
-      const allowed = new Set(["page_view","add_to_cart","view_cart","begin_checkout","purchase_submitted","booking_submitted"]);
+      const allowed = new Set(["page_view","add_to_cart","view_cart","begin_checkout","purchase_submitted","booking_submitted","booking_form_started"]);
       if (!allowed.has(eventName)) return res.status(400).json({ ok: false, message: "Event tidak valid" });
       const visitorId = clean(b.visitorId, 80), sessionId = clean(b.sessionId, 80);
       if (!visitorId || !sessionId) return res.status(400).json({ ok: false, message: "ID kunjungan tidak valid" });
@@ -122,7 +122,7 @@ export default async function handler(req, res) {
         ok: true,
         summary: {
           visitors, pageViews: count(today,"page_view"), checkouts: count(today,"begin_checkout"),
-          bookings: count(today,"booking_submitted"), purchases: count(today,"purchase_submitted"),
+          bookings: count(today,"booking_submitted"), bookingStarts: count(today,"booking_form_started"), purchases: count(today,"purchase_submitted"),
           abandonedCarts: [...cartSessions].filter(id => !completedSessions.has(id)).length,
           events: today.length, visitors7d
         },
