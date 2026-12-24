@@ -75,7 +75,7 @@ export default async function handler(req, res) {
       // kolom ini berisi puluhan MB Base64 dan membuat PostgREST timeout.
       // URL gambar baru akan disimpan sebagai URL Supabase Storage.
       const publicFields = "id,name,slug,description,category,price,is_active,subtitle,discount_percent,youtube_preview_url,stereo_price,multitrack_price";
-      const adminFields = "id,name,slug,description,category,price,file_path,is_active,created_at,updated_at,subtitle,discount_percent,youtube_preview_url,stereo_price,stereo_download_url,multitrack_price,multitrack_download_url";
+      const adminFields = "id,name,slug,description,category,price,file_path,is_active,created_at,updated_at,subtitle,discount_percent,image_url,youtube_preview_url,stereo_price,stereo_download_url,multitrack_price,multitrack_download_url";
       const select = isAdmin ? adminFields : publicFields;
       const activeFilter = "&is_active=eq.true";
       const response = await fetch(
@@ -85,12 +85,7 @@ export default async function handler(req, res) {
 
       const products = await response.json();
       const safeProducts = response.ok && Array.isArray(products)
-        ? products.map(product => ({
-            ...product,
-            // Gambar lama berbentuk Base64 membuat respons sangat besar.
-            // Gambar baru harus berupa URL Supabase Storage.
-            // image_url sengaja tidak diambil pada endpoint daftar produk.
-          }))
+        ? products
         : [];
 
       return res.status(response.ok ? 200 : 500).json({
