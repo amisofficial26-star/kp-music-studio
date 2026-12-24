@@ -2460,8 +2460,8 @@ async function lookupClientCode() {
           return `
             <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-between gap-2">
               <div>
-                <p class="text-xs font-bold text-white">${item.title}</p>
-                <p class="text-[11px] text-gray-300">${item.variantName}</p>
+                <p class="text-xs font-bold text-white">${escapeHtml(item.title)}</p>
+                <p class="text-[11px] text-gray-300">${escapeHtml(item.variantName)}</p>
               </div>
               <a
                 href="${escapeHtml(safeExternalUrl(item.driveUrl))}"
@@ -2475,8 +2475,8 @@ async function lookupClientCode() {
 
         return `
           <div class="p-3 rounded-xl bg-white/5 border border-white/10">
-            <p class="text-xs font-bold text-white">${item.title}</p>
-            <p class="text-[11px] text-gray-400">${item.variantName}</p>
+            <p class="text-xs font-bold text-white">${escapeHtml(item.title)}</p>
+            <p class="text-[11px] text-gray-400">${escapeHtml(item.variantName)}</p>
             ${
               order.approved
                 ? '<p class="text-[11px] text-amber-300 mt-1">Link file belum tersedia. Hubungi Admin.</p>'
@@ -2497,7 +2497,7 @@ async function lookupClientCode() {
                 ? 'bg-emerald-500/20 text-emerald-300'
                 : 'bg-amber-500/20 text-amber-300'
             }">
-              ${order.status}
+              ${escapeHtml(order.status)}
             </span>
           </div>
 
@@ -2523,7 +2523,7 @@ async function lookupClientCode() {
       console.error('Client Portal lookup:', error);
       resultEl.innerHTML = `
         <p class="text-sm text-red-300">
-          ${error.message || 'Gagal memeriksa pesanan.'}
+          ${escapeHtml(error.message || 'Gagal memeriksa pesanan.')}
         </p>
       `;
       return;
@@ -2549,7 +2549,7 @@ async function lookupClientCode() {
       else state.bookings.unshift(booking);
     } catch (error) {
       console.error('Client booking lookup:', error);
-      resultEl.innerHTML = `<p class="text-sm text-red-300">${error.message || 'Gagal memeriksa booking.'}</p>`;
+      resultEl.innerHTML = `<p class="text-sm text-red-300">${escapeHtml(error.message || 'Gagal memeriksa booking.')}</p>`;
       return;
     }
   } else {
