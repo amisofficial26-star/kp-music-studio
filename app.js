@@ -1561,7 +1561,9 @@ async function saveAdminProduct(e) {
         navigateTo('portal');
         await lookupClientCode();
         notifyAdminByCode(booking.code, 'whatsapp');
-        showToast('Booking berhasil disimpan! Kode Booking: ' + booking.code);
+        showToast(result.emailSent
+          ? 'Booking berhasil! Email notifikasi sudah dikirim ke Admin. Kode: ' + booking.code
+          : 'Booking tersimpan, tetapi email notifikasi Admin belum terkirim. Kode: ' + booking.code);
       } catch (error) {
         console.error('Booking submit:', error);
         showToast(error.message || 'Booking gagal dikirim. Silakan coba kembali.');
