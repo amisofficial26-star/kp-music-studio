@@ -46,6 +46,7 @@ export default async function handler(req, res) {
       booking: {
         code: booking.code,
         clientName: booking.clientName || "",
+        clientWa: booking.clientWa || "",
         packageName: booking.packageName || "",
         formation: booking.formation || "",
         songs: Number(booking.songs || 0),
