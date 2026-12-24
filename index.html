@@ -939,6 +939,25 @@
   <!-- ===================================================================== -->
   <script>
     const STORAGE_KEY = 'kp_music_studio_state_v1';
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, char => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[char]);
+    }
+
+    function safeExternalUrl(value) {
+      try {
+        const url = new URL(String(value || '').trim());
+        return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+      } catch {
+        return '';
+      }
+    }
     const SUPABASE_URL = 'https://fkmgojkylazvjdufcqkc.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_k5SHltuQzIQ9S07_b9M8ng_DvOBEBPW';
 
@@ -1805,8 +1824,8 @@ async function saveStudioState(skipCloud = false) {
         return `
           <div class="flex items-center justify-between gap-3 bg-charcoal border border-white/10 rounded-xl p-3">
             <div>
-              <p class="text-xs font-bold text-white">${item.title}</p>
-              <p class="text-[11px] text-gray-400">${item.variantName}</p>
+              <p class="text-xs font-bold text-white">${escapeHtml(item.title)}</p>
+              <p class="text-[11px] text-gray-400">${escapeHtml(item.variantName)}</p>
             </div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-extrabold text-champagne-light">${formatPrice(item.price)}</span>
@@ -1962,7 +1981,7 @@ async function submitDigitalOrder(e) {
           `• Kode Booking: *${booking.code}*\n` +
           `• Klien / Band: *${booking.clientName}*\n` +
           `• No. WhatsApp: ${booking.clientWa}\n` +
-          `• Paket: ${booking.packageName} (${booking.formation}, ${booking.songs} lagu)\n` +
+          `• Paket: ${escapeHtml(booking.packageName)} (${escapeHtml(booking.formation)}, ${Number(booking.songs || 0)} lagu)\n` +
           `• Jadwal: ${booking.date} pukul ${booking.time}\n` +
           `• Genre: ${booking.genre}\n` +
           `• Estimasi Total: *${formatPrice(booking.total)}*`;
@@ -2445,7 +2464,7 @@ async function lookupClientCode() {
                 <p class="text-[11px] text-gray-300">${item.variantName}</p>
               </div>
               <a
-                href="${item.driveUrl}"
+                href="${escapeHtml(safeExternalUrl(item.driveUrl))}"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="px-3 py-1.5 rounded-lg bg-emerald-400 text-obsidian text-xs font-extrabold whitespace-nowrap"
@@ -2471,7 +2490,7 @@ async function lookupClientCode() {
         <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-display font-extrabold text-base text-white">
-              ${order.code} — ${order.buyerName}
+              ${escapeHtml(order.code)} — ${escapeHtml(order.buyerName)}
             </span>
             <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${
               order.approved
@@ -2483,7 +2502,7 @@ async function lookupClientCode() {
           </div>
 
           <p class="text-xs text-gray-400">
-            Total: ${formatPrice(order.total)} • Metode: ${order.method}
+            Total: ${formatPrice(order.total)} • Metode: ${escapeHtml(order.method)}
           </p>
 
           <div class="space-y-2 pt-2">
@@ -2541,14 +2560,14 @@ async function lookupClientCode() {
     resultEl.innerHTML = `
       <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
         <div class="flex items-center justify-between">
-          <span class="font-display font-extrabold text-base text-white">${booking.code} — ${booking.clientName}</span>
-          <span class="px-2.5 py-1 rounded-full bg-champagne/20 text-champagne text-[11px] font-bold">${booking.status}</span>
+          <span class="font-display font-extrabold text-base text-white">${escapeHtml(booking.code)} — ${escapeHtml(booking.clientName)}</span>
+          <span class="px-2.5 py-1 rounded-full bg-champagne/20 text-champagne text-[11px] font-bold">${escapeHtml(booking.status)}</span>
         </div>
         <p class="text-xs text-gray-300">${booking.packageName} (${booking.formation}, ${booking.songs} lagu)</p>
-        <p class="text-xs text-gray-400">Jadwal: ${booking.date} pukul ${booking.time} • Genre: ${booking.genre}</p>
+        <p class="text-xs text-gray-400">Jadwal: ${escapeHtml(booking.date)} pukul ${escapeHtml(booking.time)} • Genre: ${escapeHtml(booking.genre)}</p>
         ${
           booking.rawDriveUrl
-            ? `<a href="${booking.rawDriveUrl}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-emerald-400 text-obsidian text-xs font-extrabold">Download Hasil Raw Google Drive →</a>`
+            ? `<a href="${escapeHtml(safeExternalUrl(booking.rawDriveUrl))}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-emerald-400 text-obsidian text-xs font-extrabold">Download Hasil Raw Google Drive →</a>`
             : '<p class="text-xs text-gray-400">Link Google Drive hasil raw akan muncul di sini setelah sesi selesai.</p>'
         }
         <div class="flex flex-wrap gap-2 pt-1">
@@ -2716,8 +2735,8 @@ async function verifyAdminLogin(e) {
         ordersEl.innerHTML = state.orders.length ? state.orders.map((o, idx) => `
           <div class="bg-charcoal border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <p class="font-bold text-sm text-white">${o.code} — ${o.buyerName} (${o.buyerWa})</p>
-              <p class="text-xs text-gray-400">${o.items.map(i => i.title).join(', ')} • Total: ${formatPrice(o.total)}</p>
+              <p class="font-bold text-sm text-white">${escapeHtml(o.code)} — ${escapeHtml(o.buyerName)} (${escapeHtml(o.buyerWa)})</p>
+              <p class="text-xs text-gray-400">${o.items.map(i => escapeHtml(i.title)).join(', ')} • Total: ${formatPrice(o.total)}</p>
             </div>
             <button type="button" onclick="toggleOrderApproval(${idx})" class="px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer ${o.approved ? 'bg-emerald-500/20 text-emerald-300' : 'bg-champagne text-obsidian'}">
               ${o.approved ? '✓ Akses Drive Aktif' : 'Verifikasi & Buka Drive'}
@@ -2732,8 +2751,8 @@ async function verifyAdminLogin(e) {
           <div class="bg-charcoal border border-white/10 rounded-2xl p-4 space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <p class="font-bold text-sm text-white">${b.code} — ${b.clientName} (${b.clientWa})</p>
-                <p class="text-xs text-gray-400">${b.packageName} • ${b.date} ${b.time} • ${b.songs} Lagu</p>
+                <p class="font-bold text-sm text-white">${escapeHtml(b.code)} — ${escapeHtml(b.clientName)} (${escapeHtml(b.clientWa)})</p>
+                <p class="text-xs text-gray-400">${escapeHtml(b.packageName)} • ${escapeHtml(b.date)} ${escapeHtml(b.time)} • ${Number(b.songs || 0)} Lagu</p>
               </div>
               <select onchange="updateBookingStatus(${idx}, this.value)" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white">
                 <option ${b.status === 'Menunggu Konfirmasi DP' ? 'selected' : ''}>Menunggu Konfirmasi DP</option>
@@ -2743,7 +2762,7 @@ async function verifyAdminLogin(e) {
               </select>
             </div>
             <div class="flex gap-2">
-              <input type="url" value="${b.rawDriveUrl || ''}" onchange="updateBookingDrive(${idx}, this.value)" placeholder="Tempel Link Google Drive Hasil Raw..." class="flex-1 bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
+              <input type="url" value="${escapeHtml(safeExternalUrl(b.rawDriveUrl))}" onchange="updateBookingDrive(${idx}, this.value)" placeholder="Tempel Link Google Drive Hasil Raw..." class="flex-1 bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
             </div>
           </div>
         `).join('') : '<p class="text-xs text-gray-400">Belum ada booking rekaman.</p>';
