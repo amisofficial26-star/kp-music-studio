@@ -1240,6 +1240,29 @@ const supabaseClient = window.supabase.createClient(
 async function fetchAdminProducts() {
   try {
     const { data: { session } } = await supabaseClient.auth.getSession();
+
+    // Migrasikan gambar Base64 lama secara batch ke Supabase Storage.
+    // Setiap batch kecil agar tidak memicu statement timeout.
+    if (session?.access_token && !window.__legacyProductImagesMigrated) {
+      let hasMoreImages = true;
+      let batches = 0;
+      while (hasMoreImages && batches < 12) {
+        const migrationResponse = await fetch('/api/migrate-product-images', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${session.access_token}` }
+        });
+        const migrationResult = await migrationResponse.json();
+        if (!migrationResponse.ok || !migrationResult.ok) {
+          console.warn('Migrasi gambar produk belum selesai:', migrationResult);
+          break;
+        }
+        hasMoreImages = Boolean(migrationResult.remaining);
+        batches += 1;
+        if (migrationResult.migrated === 0 && hasMoreImages) break;
+      }
+      window.__legacyProductImagesMigrated = !hasMoreImages;
+    }
+
     const response = await fetch('/api/admin-products', {
       method: 'GET',
       cache: 'no-store',
