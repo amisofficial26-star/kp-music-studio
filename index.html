@@ -663,7 +663,30 @@
           <button type="button" onclick="switchAdminTab('orders')" id="adminTabBtn-orders" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 cursor-pointer">2. Pesanan &amp; Booking</button>
           <button type="button" onclick="switchAdminTab('packages')" id="adminTabBtn-packages" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 cursor-pointer">3. Paket Rekaman</button>
           <button type="button" onclick="switchAdminTab('videos')" id="adminTabBtn-videos" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 cursor-pointer">4. Video YouTube</button>
+          <button type="button" onclick="switchAdminTab('analytics')" id="adminTabBtn-analytics" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 cursor-pointer">6. Statistik Website</button>
           <button type="button" onclick="switchAdminTab('settings')" id="adminTabBtn-settings" class="admin-tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-white/10 text-gray-200 cursor-pointer">5. Settings, Logo, QRIS &amp; Cloud Sync</button>
+        </div>
+
+
+        <!-- WEBSITE ANALYTICS -->
+        <div id="adminPanel-analytics" class="admin-tab-panel hidden space-y-6">
+          <div class="glass-panel rounded-3xl p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+              <div><h2 class="font-display font-bold text-lg text-white">Statistik Pengunjung &amp; Konversi</h2><p class="text-xs text-gray-400 mt-1">Data aktivitas website KP MUSIC STUDIO yang tercatat sejak fitur ini aktif.</p></div>
+              <button type="button" onclick="fetchWebsiteAnalytics()" class="px-4 py-2 rounded-xl bg-champagne text-obsidian text-xs font-extrabold">↻ Perbarui Statistik</button>
+            </div>
+            <p id="analyticsUpdatedAt" class="text-[11px] text-gray-500 mb-4">Memuat data...</p>
+            <div id="analyticsKpis" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-panel rounded-3xl p-6"><h3 class="font-bold text-white text-sm mb-3">Sumber Pengunjung</h3><div id="analyticsSources" class="space-y-2"></div></div>
+            <div class="glass-panel rounded-3xl p-6"><h3 class="font-bold text-white text-sm mb-3">Aktivitas &amp; Keranjang</h3><div id="analyticsActions" class="space-y-2"></div></div>
+          </div>
+          <div class="glass-panel rounded-3xl p-6">
+            <h3 class="font-bold text-white text-sm mb-3">Aktivitas Terbaru</h3>
+            <p class="text-[11px] text-gray-400 mb-3">Nama dan WhatsApp hanya terlihat ketika pelanggan mengirim formulir booking atau checkout. Pengunjung lain ditampilkan anonim.</p>
+            <div id="analyticsRecent" class="space-y-2"><p class="text-xs text-gray-400">Memuat aktivitas...</p></div>
+          </div>
         </div>
 
         <!-- TAB 1: PRODUCTS (SEQUENCER & PLUGIN WITH IMAGE EDITOR) -->
