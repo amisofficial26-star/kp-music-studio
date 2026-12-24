@@ -117,9 +117,52 @@ export default async function handler(req, res) {
         }
       }
 
+      // Jika URL logo/QRIS hilang dari backup, cari aset lama di Supabase Storage.
+      if (savedSettings && typeof savedSettings === "object") {
+        savedSettings = migrateLegacyBrandValues(savedSettings);
+        savedSettings.settings = savedSettings.settings || {};
+        if (!savedSettings.settings.logoUrl || !savedSettings.settings.qrisImageUrl) {
+          try {
+            const storageResponse = await fetch(
+              `${SUPABASE_URL}/storage/v1/object/list/studio-assets`,
+              {
+                method: "POST",
+                headers: {
+                  ...dbHeaders,
+                  "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                  prefix: "studio",
+                  limit: 100,
+                  offset: 0,
+                  sortBy: { column: "created_at", order: "desc" }
+                })
+              }
+            );
+            if (storageResponse.ok) {
+              const assets = await storageResponse.json();
+              const logo = assets.find(item => /^logo-/i.test(item.name || ""));
+              const qris = assets.find(item => /^qris-/i.test(item.name || ""));
+              if (!savedSettings.settings.logoUrl && logo) {
+                savedSettings.settings.logoUrl =
+                  `${SUPABASE_URL}/storage/v1/object/public/studio-assets/studio/${encodeURIComponent(logo.name)}`;
+              }
+              if (!savedSettings.settings.qrisImageUrl && qris) {
+                savedSettings.settings.qrisImageUrl =
+                  `${SUPABASE_URL}/storage/v1/object/public/studio-assets/studio/${encodeURIComponent(qris.name)}`;
+              }
+            } else {
+              console.error("Storage asset recovery failed:", storageResponse.status);
+            }
+          } catch (storageError) {
+            console.error("Storage asset recovery error:", storageError);
+          }
+        }
+      }
+
       // Migrasikan teks brand lama tanpa membocorkan data pelanggan.
       const publicSettings = savedSettings && typeof savedSettings === "object"
-        ? stripPrivateFields(migrateLegacyBrandValues(savedSettings))
+        ? stripPrivateFields(savedSettings)
         : null;
 
       return res.status(200).json({
@@ -211,12 +254,13 @@ export default async function handler(req, res) {
     }
     const existingRows = await existingResponse.json();
     const existing = existingRows[0]?.setting_value || {};
+    const migratedPayload = migrateLegacyBrandValues(payload);
     const mergedPayload = {
       ...existing,
-      ...migrateLegacyBrandValues(payload),
+      ...migratedPayload,
       settings: {
         ...(existing.settings || {}),
-        ...(payload.settings || {})
+        ...(migratedPayload.settings || {})
       }
     };
 
