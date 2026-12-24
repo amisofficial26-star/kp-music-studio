@@ -24,4 +24,23 @@
 <section><h2>Cakupan vocal editing</h2><ul><li>Membersihkan bagian noise atau napas yang mengganggu secara wajar.</li><li>Meratakan timing dan merapikan potongan take.</li><li>Pitch correction atau vocal tuning sesuai karakter lagu.</li><li>Menyiapkan file vokal agar lebih siap masuk tahap mixing.</li></ul><h2>Editing natural sesuai kebutuhan</h2><p>Hasil tuning dapat diarahkan tetap natural atau lebih modern sesuai referensi. Tingkat koreksi bergantung pada kualitas rekaman awal dan arahan yang diberikan.</p><h2>Pengiriman file online</h2><p>Kirim file vokal melalui Google Drive bersama rough mix, BPM, nada dasar, dan referensi. Pastikan file tidak terpotong dan gunakan format audio berkualitas tinggi jika tersedia.</p></section>
 <div class="panel"><h2>Mulai bersama KP MUSIC STUDIO</h2><p>Pilih paket Recording + Vocal Editing pada halaman Booking Studio atau tanyakan kebutuhan editing vokal melalui kontak studio.</p><a class="cta" href="https://kp-music-studio.vercel.app/?halaman=booking">Lihat Layanan & Booking →</a><a class="secondary" href="https://kp-music-studio.vercel.app/">Kunjungi Website Utama</a></div>
 <h2>Layanan terkait</h2><ul><li><a href="https://kp-music-studio.vercel.app/sequencer/">Jual sequencer dan backing track WAV</a></li><li><a href="https://kp-music-studio.vercel.app/jasa-rekaman-online/">Jasa rekaman online</a></li><li><a href="https://kp-music-studio.vercel.app/jasa-mixing-mastering/">Jasa mixing dan mastering lagu</a></li><li><a href="https://kp-music-studio.vercel.app/jasa-vocal-editing/">Jasa vocal editing dan tuning</a></li><li><a href="https://kp-music-studio.vercel.app/studio-rekaman-demak/">Studio rekaman Demak</a></li><li><a href="https://kp-music-studio.vercel.app/produksi-musik/">Produksi dan aransemen musik</a></li></ul>
-</main><footer>© 2026 KP MUSIC STUDIO • Music • Audio • Production • Recording</footer></body></html>
+</main><footer>© 2026 KP MUSIC STUDIO • Music • Audio • Production • Recording</footer><script>
+(function(){
+  try {
+    var visitorKey='kp_analytics_visitor_v1', sessionKey='kp_analytics_session_v1';
+    function id(){try{return crypto.randomUUID()}catch(e){return 'kp-'+Date.now().toString(36)+Math.random().toString(36).slice(2)}}
+    var visitor=localStorage.getItem(visitorKey);if(!visitor){visitor=id();localStorage.setItem(visitorKey,visitor)}
+    var session=null;try{session=JSON.parse(sessionStorage.getItem(sessionKey)||'null')}catch(e){}
+    if(!session||!session.id||Date.now()-Number(session.lastSeen||0)>1800000)session={id:id(),lastSeen:Date.now()};else session.lastSeen=Date.now();
+    sessionStorage.setItem(sessionKey,JSON.stringify(session));
+    var p=new URLSearchParams(location.search),source=p.get('utm_source')||'',medium=p.get('utm_medium')||'',campaign=p.get('utm_campaign')||'';
+    if(!source&&document.referrer){try{var host=new URL(document.referrer).hostname.replace(/^www\./,'');if(host&&host!==location.hostname){source=/google|bing|yahoo|duckduckgo/.test(host)?'search':host.split('.')[0];medium='referral'}}catch(e){}}
+    if(!source){source='direct';medium=medium||'none'}
+    fetch('/api/admin-orders',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({
+      visitorId:visitor,sessionId:session.id,eventName:'page_view',pagePath:location.pathname+location.search,pageTitle:document.title,
+      referrer:document.referrer||'',source:source,medium:medium,campaign:campaign,
+      deviceType:/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)?'mobile':'desktop',metadata:{page:'seo_landing'}
+    })}).catch(function(){});
+  } catch(e) {}
+})();
+</script></body></html>
