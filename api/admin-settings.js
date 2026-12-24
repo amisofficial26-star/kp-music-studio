@@ -145,13 +145,17 @@ export default async function handler(req, res) {
               const assets = await storageResponse.json();
               const logo = assets.find(item => /^logo-/i.test(item.name || ""));
               const qris = assets.find(item => /^qris-/i.test(item.name || ""));
+              const assetPath = item => {
+                const name = String(item?.name || "");
+                return name.startsWith("studio/") ? name : `studio/${name}`;
+              };
               if (!savedSettings.settings.logoUrl && logo) {
                 savedSettings.settings.logoUrl =
-                  `${SUPABASE_URL}/storage/v1/object/public/studio-assets/studio/${encodeURIComponent(logo.name)}`;
+                  `${SUPABASE_URL}/storage/v1/object/public/studio-assets/${assetPath(logo).split("/").map(encodeURIComponent).join("/")}`;
               }
               if (!savedSettings.settings.qrisImageUrl && qris) {
                 savedSettings.settings.qrisImageUrl =
-                  `${SUPABASE_URL}/storage/v1/object/public/studio-assets/studio/${encodeURIComponent(qris.name)}`;
+                  `${SUPABASE_URL}/storage/v1/object/public/studio-assets/${assetPath(qris).split("/").map(encodeURIComponent).join("/")}`;
               }
             } else {
               console.error("Storage asset recovery failed:", storageResponse.status);
