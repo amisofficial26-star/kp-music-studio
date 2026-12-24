@@ -168,7 +168,7 @@ export default async function handler(req, res) {
 
       // Hanya sesi admin tervalidasi yang boleh menerima riwayat pesanan/booking.
       let isAdminRequest = false;
-      const readToken = (req.headers.authorization || "").replace(/^Bearer\\s+/i, "");
+      const readToken = (req.headers.authorization || "").replace(/^Bearer\s+/i, "");
       if (readToken) {
         try {
           const readAuth = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
