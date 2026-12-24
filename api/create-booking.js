@@ -38,6 +38,7 @@ export default async function handler(req, res) {
     const formation = String(body.formation || "");
     const songs = Number(body.songs || 1);
     const genre = String(body.genre || "").trim();
+    const serviceMode = String(body.serviceMode || "offline");
     const date = String(body.date || "");
     const time = String(body.time || "");
     const notes = String(body.notes || "").trim();
@@ -46,10 +47,12 @@ export default async function handler(req, res) {
       clientName.length < 2 || clientName.length > 100 ||
       clientWa.length < 5 || clientWa.length > 30 ||
       !packageId || !["band", "vocal"].includes(formation) ||
+      !["offline", "online"].includes(serviceMode) ||
       !Number.isInteger(songs) || songs < 1 || songs > 20 ||
       genre.length > 100 || notes.length > 1000 ||
       !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      !/^\d{2}:\d{2}$/.test(time)
+      (serviceMode === "offline" && !/^\d{2}:\d{2}$/.test(time)) ||
+      (serviceMode === "online" && time !== "")
     ) {
       return res.status(400).json({ ok: false, message: "Data booking tidak lengkap atau tidak valid" });
     }
@@ -85,6 +88,7 @@ export default async function handler(req, res) {
       clientWa,
       packageName: String(selectedPackage.name || "Paket Studio"),
       formation: formation === "band" ? "Full Band" : "Vokal & 1 Instrumen",
+      serviceMode,
       songs,
       genre,
       date,
