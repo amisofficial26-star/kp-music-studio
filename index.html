@@ -66,6 +66,67 @@
     ::-webkit-scrollbar-track { background: #0B0B0F; }
     ::-webkit-scrollbar-thumb { background: #272936; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+
+    /* KP Studio palette fallback: keep brand colors consistent even when CDN utilities fail */
+    :where([class~="bg-obsidian"]) { background-color:#0B0B0F !important; }
+    :where([class~="bg-charcoal"]) { background-color:#12131A !important; }
+    :where([class~="bg-slatepanel"]) { background-color:#191B24 !important; }
+    :where([class~="bg-champagne"]) { background-color:#D4AF37 !important; }
+    :where([class~="bg-champagne-light"]) { background-color:#E9CD6D !important; }
+    :where([class~="bg-white/5"]) { background-color:rgba(255,255,255,.05) !important; }
+    :where([class~="bg-white/10"]) { background-color:rgba(255,255,255,.10) !important; }
+    :where([class~="bg-white/15"]) { background-color:rgba(255,255,255,.15) !important; }
+    :where([class~="bg-white/[0.03]"]) { background-color:rgba(255,255,255,.03) !important; }
+    :where([class~="bg-black"]) { background-color:#000 !important; }
+    :where([class~="bg-black/25"]) { background-color:rgba(0,0,0,.25) !important; }
+    :where([class~="bg-black/55"]) { background-color:rgba(0,0,0,.55) !important; }
+    :where([class~="bg-black/75"]) { background-color:rgba(0,0,0,.75) !important; }
+    :where([class~="bg-black/80"]) { background-color:rgba(0,0,0,.80) !important; }
+    :where([class~="bg-black/85"]) { background-color:rgba(0,0,0,.85) !important; }
+    :where([class~="bg-red-500/15"]) { background-color:rgba(239,68,68,.15) !important; }
+    :where([class~="bg-red-500/20"]) { background-color:rgba(239,68,68,.20) !important; }
+    :where([class~="bg-red-500/30"]) { background-color:rgba(239,68,68,.30) !important; }
+    :where([class~="bg-emerald-500/15"]) { background-color:rgba(16,185,129,.15) !important; }
+    :where([class~="bg-emerald-500/20"]) { background-color:rgba(16,185,129,.20) !important; }
+    :where([class~="bg-emerald-500/30"]) { background-color:rgba(16,185,129,.30) !important; }
+    :where([class~="bg-sky-500/15"]) { background-color:rgba(14,165,233,.15) !important; }
+    :where([class~="bg-sky-500/20"]) { background-color:rgba(14,165,233,.20) !important; }
+    :where([class~="bg-sky-500/30"]) { background-color:rgba(14,165,233,.30) !important; }
+    :where([class~="bg-amber-500/20"]) { background-color:rgba(245,158,11,.20) !important; }
+    :where([class~="text-white"]) { color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF; }
+    :where([class~="text-gray-100"]) { color:#F3F4F6 !important; }
+    :where([class~="text-gray-200"]) { color:#E5E7EB !important; }
+    :where([class~="text-gray-300"]) { color:#D1D5DB !important; }
+    :where([class~="text-gray-400"]) { color:#9CA3AF !important; }
+    :where([class~="text-gray-500"]) { color:#6B7280 !important; }
+    :where([class~="text-obsidian"]) { color:#0B0B0F !important; }
+    :where([class~="text-champagne"]) { color:#D4AF37 !important; }
+    :where([class~="text-champagne-light"]) { color:#E9CD6D !important; }
+    :where([class~="text-red-200"]) { color:#FECACA !important; }
+    :where([class~="text-red-300"]) { color:#FCA5A5 !important; }
+    :where([class~="text-red-400"]) { color:#F87171 !important; }
+    :where([class~="text-emerald-200"]) { color:#A7F3D0 !important; }
+    :where([class~="text-emerald-300"]) { color:#6EE7B7 !important; }
+    :where([class~="text-amber-300"]) { color:#FCD34D !important; }
+    :where([class~="text-sky-200"]) { color:#BAE6FD !important; }
+    :where([class~="text-sky-300"]) { color:#7DD3FC !important; }
+    :where([class~="border-white/10"]) { border-color:rgba(255,255,255,.10) !important; }
+    :where([class~="border-white/15"]) { border-color:rgba(255,255,255,.15) !important; }
+    :where([class~="border-white/20"]) { border-color:rgba(255,255,255,.20) !important; }
+    :where([class~="border-white/25"]) { border-color:rgba(255,255,255,.25) !important; }
+    :where([class~="border-champagne"]) { border-color:#D4AF37 !important; }
+    :where([class~="border-champagne/30"]) { border-color:rgba(212,175,55,.30) !important; }
+    :where([class~="border-champagne/40"]) { border-color:rgba(212,175,55,.40) !important; }
+    :where([class~="border-champagne/50"]) { border-color:rgba(212,175,55,.50) !important; }
+    :where([class~="border-champagne/60"]) { border-color:rgba(212,175,55,.60) !important; }
+    :where([class~="border-champagne/80"]) { border-color:rgba(212,175,55,.80) !important; }
+    :where([class~="border-red-400/30"]) { border-color:rgba(248,113,113,.30) !important; }
+    :where([class~="border-red-400/40"]) { border-color:rgba(248,113,113,.40) !important; }
+    :where([class~="border-emerald-400/30"]) { border-color:rgba(52,211,153,.30) !important; }
+    :where([class~="border-emerald-400/40"]) { border-color:rgba(52,211,153,.40) !important; }
+    :where([class~="border-sky-400/30"]) { border-color:rgba(56,189,248,.30) !important; }
+    :where([class~="border-sky-400/40"]) { border-color:rgba(56,189,248,.40) !important; }
+
     /* Reliable dark studio form controls: independent of Tailwind CDN generation */
     :root { color-scheme: dark; }
     html, body { background-color: #0B0B0F; color: #F3F4F6; }
