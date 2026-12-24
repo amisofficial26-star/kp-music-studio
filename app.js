@@ -1492,7 +1492,13 @@ async function saveAdminProduct(e) {
         genre: document.getElementById('bookGenre').value.trim(),
         date: document.getElementById('bookDate').value,
         time: serviceMode === 'online' ? '' : document.getElementById('bookTime').value,
-        notes: document.getElementById('bookNotes').value.trim()
+        notes: document.getElementById('bookNotes').value.trim(),
+        brief: {
+          bpm: document.getElementById('bookBpm')?.value.trim() || '',
+          key: document.getElementById('bookKey')?.value.trim() || '',
+          reference: document.getElementById('bookReference')?.value.trim() || '',
+          notes: document.getElementById('bookNotes').value.trim()
+        }
       };
 
       if (!payload.clientName || !payload.clientWa || !payload.packageId || !payload.date || (serviceMode === 'offline' && !payload.time)) {
@@ -1668,35 +1674,112 @@ async function lookupClientCode() {
   }
 
   if (booking) {
+    const brief = booking.brief || {};
+    const revisions = Array.isArray(booking.revisionRequests) ? booking.revisionRequests : [];
+    const revisionHtml = revisions.length ? revisions.map(item => `
+      <div class="rounded-xl bg-white/5 border border-white/10 p-3">
+        <p class="text-xs text-gray-200">${escapeHtml(item.message)}</p>
+        <p class="text-[11px] text-champagne mt-1">${escapeHtml(item.status || 'Menunggu Tinjauan Admin')} • ${escapeHtml(item.createdAt ? new Date(item.createdAt).toLocaleString('id-ID') : '')}</p>
+      </div>`).join('') : '<p class="text-xs text-gray-500">Belum ada pengajuan revisi.</p>';
+    const progress = ['Menunggu Konfirmasi DP','DP Terkonfirmasi / Dijadwalkan','Proses Rekaman','Hasil Raw Tersedia','Proses Editing','Proses Mixing','Proses Mastering','Hasil Final Tersedia'];
+    const currentStep = Math.max(0, progress.indexOf(booking.status));
     resultEl.innerHTML = `
-      <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-3 text-left">
-        <div class="flex items-center justify-between">
+      <div class="bg-charcoal border border-white/15 rounded-2xl p-5 space-y-4 text-left">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-display font-extrabold text-base text-white">${escapeHtml(booking.code)} — ${escapeHtml(booking.clientName)}</span>
           <span class="px-2.5 py-1 rounded-full bg-champagne/20 text-champagne text-[11px] font-bold">${escapeHtml(booking.status)}</span>
         </div>
-        <p class="text-xs text-gray-300">${escapeHtml(booking.packageName)} (${escapeHtml(booking.formation)}, ${Number(booking.songs || 0)} lagu)</p>
+        <p class="text-xs text-gray-300">${escapeHtml(booking.packageName)} • ${escapeHtml(booking.formation)} • ${Number(booking.songs || 0)} lagu</p>
         <p class="text-xs text-gray-400">Layanan: ${booking.serviceMode === 'online' ? 'Online / Jarak Jauh' : 'Offline / Datang ke Studio'} • ${booking.serviceMode === 'online' ? 'Mulai pengerjaan: ' : 'Tanggal sesi: '}${escapeHtml(booking.date)}${booking.time ? ' pukul ' + escapeHtml(booking.time) : ''} • Genre: ${escapeHtml(booking.genre)}</p>
+        <div class="grid grid-cols-4 sm:grid-cols-8 gap-1" aria-label="Progres pengerjaan">
+          ${progress.map((step,i)=>`<div class="h-1.5 rounded-full ${i<=currentStep?'bg-champagne':'bg-white/10'}"></div>`).join('')}
+        </div>
+        <p class="text-[11px] text-gray-400">Progres pengerjaan diperbarui oleh Admin sesuai tahap pesanan.</p>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-4 space-y-2">
+          <p class="text-xs font-bold text-white">Rincian Pembayaran</p>
+          <div class="flex justify-between text-xs"><span class="text-gray-400">Total biaya</span><strong class="text-white">${formatPrice(booking.total)}</strong></div>
+          <div class="flex justify-between text-xs"><span class="text-gray-400">DP yang harus dibayar (${Number(booking.dpPercent || 50)}%)</span><strong class="text-champagne">${formatPrice(booking.dpRequired)}</strong></div>
+          <div class="flex justify-between text-xs"><span class="text-gray-400">DP diterima Admin</span><strong class="text-white">${formatPrice(booking.dpPaid)}</strong></div>
+          <div class="flex justify-between text-xs"><span class="text-gray-400">Pelunasan diterima</span><strong class="text-white">${formatPrice(booking.balancePaid)}</strong></div>
+          <div class="border-t border-white/10 pt-2 flex justify-between text-xs"><span class="text-gray-300">Sisa pembayaran</span><strong class="text-champagne-light">${formatPrice(booking.balanceRemaining)}</strong></div>
+          <p class="text-[10px] text-gray-500">Pembayaran dicatat Admin setelah dana diterima dan diperiksa.</p>
+        </div>
+        <div class="rounded-xl bg-white/5 border border-white/10 p-4 space-y-2">
+          <p class="text-xs font-bold text-white">Brief Produksi Musik</p>
+          <p class="text-xs text-gray-300">BPM: ${escapeHtml(brief.bpm || 'Belum diisi')} • Nada dasar: ${escapeHtml(brief.key || 'Belum diisi')}</p>
+          ${brief.reference ? `<p class="text-xs text-gray-300 break-all">Referensi: <a class="text-champagne underline" href="${escapeHtml(safeExternalUrl(brief.reference))}" target="_blank" rel="noopener noreferrer">Buka referensi</a></p>` : ''}
+          <p class="text-xs text-gray-400 whitespace-pre-wrap">${escapeHtml(brief.notes || 'Belum ada catatan produksi.')}</p>
+          <details class="pt-2">
+            <summary class="text-xs text-champagne font-bold cursor-pointer">Perbarui brief produksi</summary>
+            <form class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2" onsubmit="submitBookingPortalAction(event, 'brief')">
+              <input name="bpm" maxlength="8" value="${escapeHtml(brief.bpm || '')}" placeholder="BPM (contoh: 120)" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+              <input name="key" maxlength="30" value="${escapeHtml(brief.key || '')}" placeholder="Nada dasar (contoh: Em)" class="bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+              <input name="reference" type="url" maxlength="500" value="${escapeHtml(brief.reference || '')}" placeholder="Link referensi lagu" class="sm:col-span-2 bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" />
+              <textarea name="notes" maxlength="1500" rows="3" placeholder="Arahan vokal, instrumen, karakter sound, dan detail lainnya" class="sm:col-span-2 bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white">${escapeHtml(brief.notes || '')}</textarea>
+              <button class="sm:col-span-2 px-4 py-2 rounded-xl bg-champagne text-obsidian text-xs font-extrabold" type="submit">Simpan Brief Produksi</button>
+            </form>
+          </details>
+        </div>
         <div class="flex flex-wrap gap-2">
           ${booking.rawDriveUrl ? `<a href="${escapeHtml(safeExternalUrl(booking.rawDriveUrl))}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-white/10 border border-white/15 text-white text-xs font-extrabold">Download Hasil Raw →</a>` : ''}
           ${booking.finalDriveUrl ? `<a href="${escapeHtml(safeExternalUrl(booking.finalDriveUrl))}" target="_blank" rel="noopener noreferrer" class="inline-block px-4 py-2 rounded-xl bg-emerald-400 text-obsidian text-xs font-extrabold">Download Hasil Final Mixing & Mastering →</a>` : ''}
         </div>
         ${!booking.rawDriveUrl && !booking.finalDriveUrl ? '<p class="text-xs text-gray-400">File hasil rekaman atau hasil final akan muncul di sini setelah diunggah oleh Admin.</p>' : ''}
+        ${booking.finalDriveUrl ? `
+          <div class="rounded-xl bg-white/5 border border-white/10 p-4 space-y-3">
+            <p class="text-xs font-bold text-white">Pengajuan Revisi</p>
+            <form onsubmit="submitBookingPortalAction(event, 'revision')" class="space-y-2">
+              <textarea name="message" required minlength="5" maxlength="1200" rows="3" placeholder="Jelaskan bagian yang ingin direvisi, misalnya vokal dinaikkan, gitar dikurangi, atau reverb diperhalus..." class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-champagne text-obsidian text-xs font-extrabold">Kirim Permintaan Revisi</button>
+            </form>
+            <div class="space-y-2">${revisionHtml}</div>
+          </div>` : ''}
         <div class="flex flex-wrap gap-2 pt-1">
-          <button type="button" onclick="notifyAdminByCode('${booking.code}', 'whatsapp')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">
-            📲 Kirim Notif Booking ke WA Admin
-          </button>
-          <button type="button" onclick="notifyAdminByCode('${booking.code}', 'email')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">
-            ✉️ Kirim Notif ke Email Admin
-          </button>
+          <button type="button" onclick="notifyAdminByCode('${booking.code}', 'whatsapp')" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">📲 Hubungi Admin via WhatsApp</button>
+          <button type="button" onclick="notifyAdminByCode('${booking.code}', 'email')" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">✉️ Hubungi Admin via Email</button>
         </div>
-      </div>
-    `;
+      </div>`;
     return;
   }
 
   resultEl.innerHTML =
     '<p class="text-xs text-red-300">Kode tidak ditemukan. Periksa kembali penulisan kode Anda.</p>';
 }
+ 
+async function submitBookingPortalAction(event, action) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const code = (document.getElementById('portalCodeInput')?.value || '').trim().toUpperCase();
+  const payload = { code, action };
+  if (action === 'brief') {
+    payload.brief = {
+      bpm: form.elements.bpm.value,
+      key: form.elements.key.value,
+      reference: form.elements.reference.value,
+      notes: form.elements.notes.value
+    };
+  } else if (action === 'revision') {
+    payload.message = form.elements.message.value;
+  } else return;
+  const button = form.querySelector('button[type="submit"]');
+  if (button) button.disabled = true;
+  try {
+    const response = await fetch('/api/client-booking', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) throw new Error(result.message || 'Gagal menyimpan permintaan.');
+    showToast(action === 'brief' ? 'Brief produksi berhasil diperbarui.' : 'Permintaan revisi berhasil dikirim ke Admin.');
+    await lookupClientCode();
+  } catch (error) {
+    showToast(error.message || 'Gagal mengirim perubahan.');
+    if (button) button.disabled = false;
+  }
+}
+
+
     function saveClientOrderCode(code) {
   if (!/^ORD-[A-Z0-9]{6,30}$/.test(code)) return;
 
@@ -1913,6 +1996,35 @@ async function verifyAdminLogin(e) {
                 <option ${b.status === 'Hasil Final Tersedia' ? 'selected' : ''}>Hasil Final Tersedia</option>
               </select>
             </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2">
+              <p class="text-xs font-bold text-white">Pembayaran • Total ${formatPrice(b.total)} • DP ${formatPrice(b.dpRequired || Math.ceil(Number(b.total || 0) * Number(b.dpPercent || 50) / 100))}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label class="text-[11px] text-gray-400">DP diterima (Rp)<input type="number" min="0" max="${Number(b.total || 0)}" value="${Number(b.dpPaid || 0)}" onchange="updateBookingPayment(${idx}, 'dpPaid', this.value)" class="mt-1 w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" /></label>
+                <label class="text-[11px] text-gray-400">Pelunasan diterima (Rp)<input type="number" min="0" max="${Number(b.total || 0)}" value="${Number(b.balancePaid || 0)}" onchange="updateBookingPayment(${idx}, 'balancePaid', this.value)" class="mt-1 w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-2 text-xs text-white" /></label>
+              </div>
+              <p class="text-[11px] text-champagne-light">Sisa pembayaran: ${formatPrice(Math.max(0, Number(b.total || 0) - Number(b.dpPaid || 0) - Number(b.balancePaid || 0)))}</p>
+            </div>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-1">
+              <p class="text-xs font-bold text-white">Brief Produksi Pelanggan</p>
+              <p class="text-[11px] text-gray-300">BPM: ${escapeHtml(b.brief?.bpm || '-')} • Nada dasar: ${escapeHtml(b.brief?.key || '-')}</p>
+              ${b.brief?.reference ? `<p class="text-[11px] break-all"><a class="text-champagne underline" target="_blank" rel="noopener noreferrer" href="${escapeHtml(safeExternalUrl(b.brief.reference))}">Buka referensi pelanggan</a></p>` : ''}
+              <p class="text-[11px] text-gray-400 whitespace-pre-wrap">${escapeHtml(b.brief?.notes || b.notes || 'Belum ada arahan tambahan.')}</p>
+            </div>
+            ${Array.isArray(b.revisionRequests) && b.revisionRequests.length ? `
+              <div class="rounded-xl bg-white/5 border border-white/10 p-3 space-y-2">
+                <p class="text-xs font-bold text-white">Permintaan Revisi Pelanggan</p>
+                ${b.revisionRequests.map((revision,ridx)=>`<div class="border-t border-white/10 pt-2">
+                  <p class="text-xs text-gray-200 whitespace-pre-wrap">${escapeHtml(revision.message)}</p>
+                  <div class="flex flex-wrap items-center gap-2 mt-1">
+                    <span class="text-[10px] text-gray-500">${escapeHtml(revision.createdAt ? new Date(revision.createdAt).toLocaleString('id-ID') : '')}</span>
+                    <select onchange="updateBookingRevision(${idx}, ${ridx}, this.value)" class="bg-slatepanel border border-white/15 rounded-lg px-2 py-1 text-[11px] text-white">
+                      <option ${revision.status === 'Menunggu Tinjauan Admin' ? 'selected' : ''}>Menunggu Tinjauan Admin</option>
+                      <option ${revision.status === 'Dalam Proses' ? 'selected' : ''}>Dalam Proses</option>
+                      <option ${revision.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                    </select>
+                  </div>
+                </div>`).join('')}
+              </div>` : ''}
             <div class="grid grid-cols-1 gap-2">
               <input type="url" value="${escapeHtml(safeExternalUrl(b.rawDriveUrl))}" onchange="updateBookingDrive(${idx}, this.value)" placeholder="Link Google Drive Hasil Raw (opsional)..." class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
               <input type="url" value="${escapeHtml(safeExternalUrl(b.finalDriveUrl))}" onchange="updateBookingFinalDrive(${idx}, this.value)" placeholder="Link Google Drive Hasil Final Mixing & Mastering..." class="w-full bg-slatepanel border border-white/15 rounded-xl px-3 py-1.5 text-xs text-white" />
@@ -1994,6 +2106,40 @@ async function toggleOrderApproval(idx) {
         return;
       }
       showToast('Status booking berhasil disimpan.');
+    }
+
+    async function updateBookingPayment(idx, field, value) {
+      const booking = state.bookings[idx];
+      if (!booking || !['dpPaid', 'balancePaid'].includes(field)) return;
+      const amount = Math.max(0, Math.min(Number(booking.total || 0), Math.round(Number(value) || 0)));
+      const previous = Number(booking[field] || 0);
+      booking[field] = amount;
+      const saved = await saveStudioState(false);
+      if (!saved) {
+        booking[field] = previous;
+        renderAdminOrdersAndBookings();
+        showToast('Catatan pembayaran gagal disimpan.');
+        return;
+      }
+      renderAdminOrdersAndBookings();
+      showToast('Rincian pembayaran booking berhasil diperbarui.');
+    }
+
+    async function updateBookingRevision(idx, revisionIndex, status) {
+      const booking = state.bookings[idx];
+      const revision = booking?.revisionRequests?.[revisionIndex];
+      if (!revision || !['Menunggu Tinjauan Admin', 'Dalam Proses', 'Selesai'].includes(status)) return;
+      const previous = revision.status;
+      revision.status = status;
+      const saved = await saveStudioState(false);
+      if (!saved) {
+        revision.status = previous;
+        renderAdminOrdersAndBookings();
+        showToast('Status revisi gagal disimpan.');
+        return;
+      }
+      renderAdminOrdersAndBookings();
+      showToast('Status revisi berhasil diperbarui.');
     }
 
     async function updateBookingDrive(idx, url) {
